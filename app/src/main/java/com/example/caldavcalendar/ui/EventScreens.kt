@@ -435,8 +435,13 @@ private fun DatePickerDialog(
 
     val today = remember { Calendar.getInstance() }
     val monthTitle = remember(viewYear, viewMonth) {
-        val fmt = SimpleDateFormat("MMMM yyyy", Locale("ru"))
-        fmt.format(Date(viewYear, viewMonth, 1)).replaceFirstChar { it.uppercase() }
+        val first = Calendar.getInstance().apply {
+            clear()
+            set(viewYear, viewMonth, 1, 0, 0, 0)
+        }
+        SimpleDateFormat("MMMM yyyy", Locale("ru"))
+            .format(first.time)
+            .replaceFirstChar { it.uppercase() }
     }
 
     Dialog(onDismissRequest = onDismiss) {
