@@ -337,7 +337,7 @@ private fun CalendarTopBar(
                 ) {
                     if (progress.running) {
                         LinearProgressIndicator(
-                            progress = progress.fraction,
+                            progress = { progress.fraction },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(3.dp)

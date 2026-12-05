@@ -69,7 +69,14 @@ class CalDavSyncWorker(
 
         for (calendar in calendars) {
             try {
-                val incoming = fetchEvents(client = CalDavClient.create(account), calendar = calendar, accountId = accountId, start = start, end = end)
+                val incoming = fetchEvents(
+                    client = CalDavClient.create(account),
+                    calendar = calendar,
+                    accountId = accountId,
+                    start = start,
+                    end = end,
+                    force = force
+                )
                 total += incoming.size
                 SyncProgress.setTotal(total)
                 applyChanges(calendar, incoming, fullSync)
@@ -100,11 +107,12 @@ class CalDavSyncWorker(
         calendar: CalendarEntity,
         accountId: String,
         start: Long,
-        end: Long
+        end: Long,
+        force: Boolean
     ): List<EventEntity> {
         val ctag = refreshCtag(client, calendar, accountId)
 
-        val useIncremental = !forceTokenInvalid(calendar) && calendar.syncToken.isNotEmpty()
+        val useIncremental = !force && calendar.syncToken.isNotEmpty()
         if (useIncremental) {
             val tokenResult = client.report(calendar.serverPath, CalDavXml.syncCollection(calendar.syncToken))
             if (tokenResult is Res.Ok) {
@@ -125,8 +133,6 @@ class CalDavSyncWorker(
         }
         throw (query as Res.Err).error
     }
-
-    private fun forceTokenInvalid(calendar: CalendarEntity): Boolean = calendar.syncToken.isEmpty()
 
     /** ctag нужен, чтобы понять, менялось ли что-то; ошибки не критичны. */
     private suspend fun refreshCtag(client: CalDavClient, calendar: CalendarEntity, accountId: String): String {
