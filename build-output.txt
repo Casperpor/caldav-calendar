@@ -21,13 +21,13 @@ Debuggable builds are no longer name minified and all code optimizations and obf
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
 > Task :app:javaPreCompileDebug FROM-CACHE
-> Task :app:processDebugManifestForPackage
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
 > Task :app:compressDebugAssets FROM-CACHE
 > Task :app:checkDebugDuplicateClasses
+> Task :app:processDebugManifestForPackage
 > Task :app:mergeDebugArtProfile
 > Task :app:extractProguardFiles
 > Task :app:mergeDebugStartupProfile
@@ -61,7 +61,7 @@ w: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/co
 > Task :app:packageDebug
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796484920310.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796484922087.json
 
-BUILD SUCCESSFUL in 1m 12s
+BUILD SUCCESSFUL in 1m 42s
 40 actionable tasks: 32 executed, 8 from cache
