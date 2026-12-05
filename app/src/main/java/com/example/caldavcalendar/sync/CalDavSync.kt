@@ -145,7 +145,7 @@ class CalDavSyncWorker(
             LogStore.d("CalDavSync", "method=sync-collection-no-token")
             return CalDavParser.parseEvents(loose.value, calendar.id, accountId, calendar.color)
         }
-        throw (query as Res.Err).error
+        throw query.error
     }
 
     /** ctag нужен, чтобы понять, менялось ли что-то; ошибки не критичны. */

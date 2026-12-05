@@ -175,7 +175,6 @@ object LogStore {
 
     /** Человекочитаемая шапка, чтобы в присланном файле была контекстная информация. */
     fun header(): String {
-        val ctx = appContext ?: return ""
         val file = logFile()
         val sizeKb = (file?.length() ?: 0L) / 1024
         return buildString {

@@ -1,4 +1,4 @@
-package com.example.caldavcalendar.ui
+﻿package com.example.caldavcalendar.ui
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -19,7 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -68,12 +68,12 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
 
     fun copy(text: String, what: String) {
         if (text.isBlank()) {
-            message = "Нет записей: $what"
+            message = "РќРµС‚ Р·Р°РїРёСЃРµР№: $what"
             return
         }
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         cm.setPrimaryClip(ClipData.newPlainText("caldav-log", text))
-        message = "Скопировано: $what (${text.length} симв.)"
+        message = "РЎРєРѕРїРёСЂРѕРІР°РЅРѕ: $what (${text.length} СЃРёРјРІ.)"
     }
 
     Column(
@@ -81,7 +81,7 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
         verticalArrangement = Arrangement.Top
     ) {
         TopAppBar(
-            title = { Text("Диагностика") },
+            title = { Text("Р”РёР°РіРЅРѕСЃС‚РёРєР°") },
             modifier = Modifier.fillMaxWidth(),
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = MaterialTheme.colorScheme.surface,
@@ -89,7 +89,7 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
             ),
             navigationIcon = {
                 IconButton(onClick = onBack) {
-                    Icon(LocalIcons.ArrowBack, contentDescription = "Назад")
+                    Icon(LocalIcons.ArrowBack, contentDescription = "РќР°Р·Р°Рґ")
                 }
             }
         )
@@ -113,9 +113,9 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Вести логи", fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                        Text("Р’РµСЃС‚Рё Р»РѕРіРё", fontSize = 15.sp, fontWeight = FontWeight.Medium)
                         Text(
-                            text = "Журнал пишется в файл (JSONL), лимит 500 КБ с ротацией",
+                            text = "Р–СѓСЂРЅР°Р» РїРёС€РµС‚СЃСЏ РІ С„Р°Р№Р» (JSONL), Р»РёРјРёС‚ 500 РљР‘ СЃ СЂРѕС‚Р°С†РёРµР№",
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.outline
                         )
@@ -129,7 +129,7 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                         }
                     )
                 }
-                Divider()
+                HorizontalDivider()
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -137,9 +137,9 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Размер журнала", fontSize = 15.sp)
+                    Text("Р Р°Р·РјРµСЂ Р¶СѓСЂРЅР°Р»Р°", fontSize = 15.sp)
                     Text(
-                        text = "$sizeKb КБ из 500 КБ",
+                        text = "$sizeKb РљР‘ РёР· 500 РљР‘",
                         fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.outline
                     )
@@ -151,27 +151,27 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Копировать в буфер", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Divider(modifier = Modifier.padding(vertical = 12.dp))
+                    Text("РљРѕРїРёСЂРѕРІР°С‚СЊ РІ Р±СѓС„РµСЂ", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
 
                     Button(
                         onClick = {
-                            copy(LogStore.header() + "\n" + LogStore.sinceAppStart(), "с открытия приложения")
+                            copy(LogStore.header() + "\n" + LogStore.sinceAppStart(), "СЃ РѕС‚РєСЂС‹С‚РёСЏ РїСЂРёР»РѕР¶РµРЅРёСЏ")
                             refreshSize()
                         },
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text("С открытия приложения") }
+                    ) { Text("РЎ РѕС‚РєСЂС‹С‚РёСЏ РїСЂРёР»РѕР¶РµРЅРёСЏ") }
 
                     Button(
                         onClick = {
-                            copy(LogStore.header() + "\n" + LogStore.all(), "весь журнал")
+                            copy(LogStore.header() + "\n" + LogStore.all(), "РІРµСЃСЊ Р¶СѓСЂРЅР°Р»")
                             refreshSize()
                         },
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text("Весь журнал") }
+                    ) { Text("Р’РµСЃСЊ Р¶СѓСЂРЅР°Р»") }
 
-                    Divider(modifier = Modifier.padding(vertical = 12.dp))
-                    Text("С какого момента", fontSize = 12.sp, color = MaterialTheme.colorScheme.outline)
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+                    Text("РЎ РєР°РєРѕРіРѕ РјРѕРјРµРЅС‚Р°", fontSize = 12.sp, color = MaterialTheme.colorScheme.outline)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -183,14 +183,14 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                             text = if (fromMillis > 0) {
                                 SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault()).format(Date(fromMillis))
                             } else {
-                                "не задано"
+                                "РЅРµ Р·Р°РґР°РЅРѕ"
                             },
                             fontSize = 14.sp
                         )
-                        Text("›", fontSize = 18.sp, color = MaterialTheme.colorScheme.outline)
+                        Text("вЂє", fontSize = 18.sp, color = MaterialTheme.colorScheme.outline)
                     }
 
-                    Text("По какой момент", fontSize = 12.sp, color = MaterialTheme.colorScheme.outline)
+                    Text("РџРѕ РєР°РєРѕР№ РјРѕРјРµРЅС‚", fontSize = 12.sp, color = MaterialTheme.colorScheme.outline)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -202,23 +202,23 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                             text = if (untilMillis > 0) {
                                 SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault()).format(Date(untilMillis))
                             } else {
-                                "не задано"
+                                "РЅРµ Р·Р°РґР°РЅРѕ"
                             },
                             fontSize = 14.sp
                         )
-                        Text("›", fontSize = 18.sp, color = MaterialTheme.colorScheme.outline)
+                        Text("вЂє", fontSize = 18.sp, color = MaterialTheme.colorScheme.outline)
                     }
 
                     Button(
                         onClick = {
                             copy(
                                 LogStore.header() + "\n" + LogStore.export(fromMillis, untilMillis, false),
-                                "выбранный период"
+                                "РІС‹Р±СЂР°РЅРЅС‹Р№ РїРµСЂРёРѕРґ"
                             )
                             refreshSize()
                         },
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text("Копировать выбранный период") }
+                    ) { Text("РљРѕРїРёСЂРѕРІР°С‚СЊ РІС‹Р±СЂР°РЅРЅС‹Р№ РїРµСЂРёРѕРґ") }
 
                     if (fromMillis > 0 || untilMillis > 0) {
                         Button(
@@ -227,7 +227,7 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                                 untilMillis = 0L
                             },
                             modifier = Modifier.fillMaxWidth()
-                        ) { Text("Сбросить период") }
+                        ) { Text("РЎР±СЂРѕСЃРёС‚СЊ РїРµСЂРёРѕРґ") }
                     }
                 }
             }
@@ -237,16 +237,16 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Обслуживание", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Divider(modifier = Modifier.padding(vertical = 12.dp))
+                    Text("РћР±СЃР»СѓР¶РёРІР°РЅРёРµ", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                     Button(
                         onClick = {
                             LogStore.clear()
                             refreshSize()
-                            message = "Журнал очищен"
+                            message = "Р–СѓСЂРЅР°Р» РѕС‡РёС‰РµРЅ"
                         },
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text("Очистить журнал") }
+                    ) { Text("РћС‡РёСЃС‚РёС‚СЊ Р¶СѓСЂРЅР°Р»") }
                 }
             }
 
@@ -260,7 +260,7 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
             }
 
             Text(
-                text = "Формат: JSONL, где t — epoch ms, lv — уровень (D/I/W/E), sid — сеанс, th — поток, ver — версия, err — стек.",
+                text = "Р¤РѕСЂРјР°С‚: JSONL, РіРґРµ t вЂ” epoch ms, lv вЂ” СѓСЂРѕРІРµРЅСЊ (D/I/W/E), sid вЂ” СЃРµР°РЅСЃ, th вЂ” РїРѕС‚РѕРє, ver вЂ” РІРµСЂСЃРёСЏ, err вЂ” СЃС‚РµРє.",
                 fontSize = 11.sp,
                 color = MaterialTheme.colorScheme.outline
             )
@@ -269,7 +269,7 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
 
     if (showFrom) {
         MiniDatePickerDialog(
-            title = "С какого момента",
+            title = "РЎ РєР°РєРѕРіРѕ РјРѕРјРµРЅС‚Р°",
             initialMillis = fromMillis.takeIf { it > 0 } ?: System.currentTimeMillis(),
             onDismiss = { showFrom = false },
             onConfirm = {
@@ -281,7 +281,7 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
 
     if (showUntil) {
         MiniDatePickerDialog(
-            title = "По какой момент",
+            title = "РџРѕ РєР°РєРѕР№ РјРѕРјРµРЅС‚",
             initialMillis = untilMillis.takeIf { it > 0 } ?: System.currentTimeMillis(),
             onDismiss = { showUntil = false },
             onConfirm = {
