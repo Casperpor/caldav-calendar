@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import androidx.room.withTransaction
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
@@ -13,12 +14,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
-import androidx.room.withTransaction
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import com.example.caldavcalendar.caldav.CalDavClient
-import com.example.caldavcalendar.caldav.CalDavException
 import com.example.caldavcalendar.caldav.CalDavParser
 import com.example.caldavcalendar.caldav.CalDavXml
 import com.example.caldavcalendar.caldav.Res
@@ -40,18 +36,44 @@ class CalDavSyncWorker(
         val accountId = inputData.getString("account_id")
             ?: return ListenableWorker.Result.failure()
 
-        val force = inputData.getBoolean("force", false)
         val account = db.accountDao().getById(accountId)
             ?: return ListenableWorker.Result.failure()
-
         if (!account.isEnabled) return ListenableWorker.Result.success()
 
+        val force = inputData.getBoolean("force", false)
+        val requestedStart = inputData.getLong("start", 0L)
+        val requestedEnd = inputData.getLong("end", 0L)
+
+        // Окно по умолчанию: месяц назад — три месяца вперёд.
+        val defaultStart = defaultWindowStart()
+        val defaultEnd = defaultWindowEnd()
+
+        val start = if (requestedStart > 0L) requestedStart else defaultStart
+        val end = if (requestedEnd > 0L) requestedEnd else defaultEnd
+        // Полная синхронизация (с удалением отсутствующих) только когда окно не задано.
+        val fullSync = requestedStart <= 0L && requestedEnd <= 0L
+
+        SyncProgress.start("Подготовка")
+
         var failures = 0
+        var total = 0
+        var done = 0
+
         val calendars = db.calendarDao().getByAccount(accountId).filter { it.isVisible }
+        if (calendars.isEmpty()) {
+            SyncProgress.finish("Нет видимых календарей")
+            db.accountDao().updateSyncResult(accountId, System.currentTimeMillis(), "OK", "")
+            return ListenableWorker.Result.success()
+        }
 
         for (calendar in calendars) {
             try {
-                syncCalendar(account, calendar, force)
+                val incoming = fetchEvents(client = CalDavClient.create(account), calendar = calendar, accountId = accountId, start = start, end = end)
+                total += incoming.size
+                SyncProgress.setTotal(total)
+                applyChanges(calendar, incoming, fullSync)
+                done += incoming.size
+                SyncProgress.advance(done)
             } catch (e: Exception) {
                 failures++
                 Log.e(TAG, "sync failed: ${calendar.displayName}", e)
@@ -62,87 +84,66 @@ class CalDavSyncWorker(
         val error = if (failures == 0) "" else "$failures calendar(s) failed"
         db.accountDao().updateSyncResult(accountId, System.currentTimeMillis(), result, error)
 
-        return if (failures == 0) {
+        if (failures == 0) {
+            SyncProgress.finish("Готово: $done")
             ListenableWorker.Result.success()
         } else {
+            SyncProgress.fail("Ошибка: $failures")
             ListenableWorker.Result.retry()
         }
     }
 
-    private suspend fun syncCalendar(account: AccountEntity, calendar: CalendarEntity, force: Boolean) {
-        val client = CalDavClient.create(account)
-
-        // 1. Свойства календаря: ctag + sync-token
-        val prop = client.propfind(calendar.serverPath, 0, CalDavXml.propfind(listOf("displayname", "getctag", "sync-token")))
-        val serverCtag: String
-        val serverToken: String
-        when (prop) {
-            is Res.Ok -> {
-                val parsed = CalDavParser.parseCalendars(prop.value, account.id)
-                val match = parsed.firstOrNull { it.serverPath == calendar.serverPath }
-                serverCtag = match?.ctag.orEmpty()
-                serverToken = match?.syncToken.orEmpty()
-                if (match != null && match.displayName != calendar.displayName) {
-                    db.calendarDao().updateAppearance(calendar.id, match.displayName, match.color)
-                }
-            }
-            is Res.Err -> {
-                if (prop.error is CalDavException && prop.error.code == 404) {
-                    db.calendarDao().deleteById(calendar.id)
-                    return
-                }
-                throw prop.error
-            }
-        }
-
-        if (!force && serverCtag.isNotEmpty() && serverCtag == calendar.ctag) return
-
-        // 2. Получение изменений
-        val incoming: List<EventEntity> = if (calendar.syncToken.isEmpty() || serverToken.isEmpty()) {
-            fullQuery(client, calendar, account.id)
-        } else {
-            incremental(client, calendar, account.id, serverToken)
-        }
-
-        // 3. Применение
-        applyChanges(calendar, incoming, serverCtag, serverToken)
-    }
-
-    private fun fullQuery(client: CalDavClient, calendar: CalendarEntity, accountId: String): List<EventEntity> {
-        val cal = Calendar.getInstance()
-        cal.add(Calendar.YEAR, -2)
-        val start = CalDavParser.toUtc(cal.timeInMillis)
-        cal.add(Calendar.YEAR, 4)
-        val end = CalDavParser.toUtc(cal.timeInMillis)
-
-        return when (val r = client.report(calendar.serverPath, CalDavXml.calendarQuery(start, end))) {
-            is Res.Ok -> CalDavParser.parseEvents(r.value, calendar.id, accountId, calendar.color)
-            is Res.Err -> throw r.error
-        }
-    }
-
-    private fun incremental(
+    /** События за диапазон: сначала sync-collection, при неудаче — calendar-query. */
+    private suspend fun fetchEvents(
         client: CalDavClient,
         calendar: CalendarEntity,
         accountId: String,
-        token: String
+        start: Long,
+        end: Long
     ): List<EventEntity> {
-        return when (val r = client.report(calendar.serverPath, CalDavXml.syncCollection(token))) {
-            is Res.Ok -> CalDavParser.parseEvents(r.value, calendar.id, accountId, calendar.color)
-            is Res.Err -> {
-                // sync-token устарел — падаем в полную синхронизацию
-                fullQuery(client, calendar, accountId)
+        val ctag = refreshCtag(client, calendar, accountId)
+
+        val useIncremental = !forceTokenInvalid(calendar) && calendar.syncToken.isNotEmpty()
+        if (useIncremental) {
+            val tokenResult = client.report(calendar.serverPath, CalDavXml.syncCollection(calendar.syncToken))
+            if (tokenResult is Res.Ok) {
+                return CalDavParser.parseEvents(tokenResult.value, calendar.id, accountId, calendar.color)
             }
         }
+
+        val query = client.report(calendar.serverPath, CalDavXml.calendarQuery(CalDavParser.toUtc(start), CalDavParser.toUtc(end)))
+        if (query is Res.Ok) {
+            db.calendarDao().updateSyncInfo(calendar.id, ctag, calendar.syncToken, System.currentTimeMillis())
+            return CalDavParser.parseEvents(query.value, calendar.id, accountId, calendar.color)
+        }
+
+        // Последняя попытка: запрос без time-range (некоторые серверы его не поддерживают).
+        val loose = client.report(calendar.serverPath, CalDavXml.syncCollection(""))
+        if (loose is Res.Ok) {
+            return CalDavParser.parseEvents(loose.value, calendar.id, accountId, calendar.color)
+        }
+        throw (query as Res.Err).error
+    }
+
+    private fun forceTokenInvalid(calendar: CalendarEntity): Boolean = calendar.syncToken.isEmpty()
+
+    /** ctag нужен, чтобы понять, менялось ли что-то; ошибки не критичны. */
+    private suspend fun refreshCtag(client: CalDavClient, calendar: CalendarEntity, accountId: String): String {
+        val prop = client.propfind(calendar.serverPath, 0, CalDavXml.propfind(listOf("displayname", "getctag", "sync-token")))
+        if (prop is Res.Ok) {
+            val parsed = CalDavParser.parseCalendars(prop.value, accountId)
+            val match = parsed.firstOrNull { it.serverPath == calendar.serverPath }
+            return match?.ctag.orEmpty()
+        }
+        return calendar.ctag
     }
 
     private suspend fun applyChanges(
         calendar: CalendarEntity,
         incoming: List<EventEntity>,
-        ctag: String,
-        token: String
+        fullSync: Boolean
     ) {
-        val local = db.eventDao().getInRange(0, Long.MAX_VALUE).filter { it.calendarId == calendar.id }
+        val local = db.eventDao().getInRange(calendar.id, 0L, Long.MAX_VALUE)
         val localByUid = local.associateBy { it.uid }
         val incomingByUid = incoming.associateBy { it.uid }
 
@@ -154,17 +155,19 @@ class CalDavSyncWorker(
             when {
                 existing == null -> toInsert.add(event.copy(dirty = false, isDeleted = false))
                 existing.dirty -> {
-                    // локальные правки важнее — не затираем, но обновим etag при следующей отправке
+                    // Локальные правки не затираем.
                 }
                 existing.etag != event.etag || existing.isDeleted ->
                     toUpdate.add(event.copy(id = existing.id, dirty = false, isDeleted = false))
             }
         }
 
-        // Исчезнувшие на сервере
-        for (event in local) {
-            if (!incomingByUid.containsKey(event.uid) && !event.isDeleted) {
-                toUpdate.add(event.copy(isDeleted = true, dirty = false))
+        // Удаления с сервера доносим только при полной синхронизации.
+        if (fullSync) {
+            for (event in local) {
+                if (!incomingByUid.containsKey(event.uid) && !event.isDeleted) {
+                    toUpdate.add(event.copy(isDeleted = true, dirty = false))
+                }
             }
         }
 
@@ -172,12 +175,22 @@ class CalDavSyncWorker(
             toInsert.forEach { db.eventDao().insert(it) }
             toUpdate.forEach { db.eventDao().update(it) }
         }
-
-        db.calendarDao().updateSyncInfo(calendar.id, ctag, token, System.currentTimeMillis())
     }
 
     companion object {
         private const val TAG = "CalDavSync"
+
+        fun defaultWindowStart(): Long {
+            val cal = Calendar.getInstance()
+            cal.add(Calendar.MONTH, -1)
+            return startOfDay(cal.timeInMillis)
+        }
+
+        fun defaultWindowEnd(): Long {
+            val cal = Calendar.getInstance()
+            cal.add(Calendar.MONTH, 3)
+            return startOfDay(cal.timeInMillis)
+        }
     }
 }
 
@@ -203,9 +216,20 @@ object SyncScheduler {
         WorkManager.getInstance(context).cancelUniqueWork("caldav_$accountId")
     }
 
-    fun syncNow(context: Context, accountId: String, force: Boolean = false) {
+    /**
+     * Немедленная синхронизация.
+     * start/end = 0 → окно по умолчанию (месяц назад, три месяца вперёд).
+     */
+    fun syncNow(context: Context, accountId: String, start: Long = 0L, end: Long = 0L, force: Boolean = false) {
         val request = OneTimeWorkRequestBuilder<CalDavSyncWorker>()
-            .setInputData(workDataOf("account_id" to accountId, "force" to force))
+            .setInputData(
+                workDataOf(
+                    "account_id" to accountId,
+                    "start" to start,
+                    "end" to end,
+                    "force" to force
+                )
+            )
             .build()
 
         WorkManager.getInstance(context).enqueueUniqueWork(
@@ -216,7 +240,7 @@ object SyncScheduler {
     }
 
     fun rescheduleAll(context: Context) {
-        val scope = CoroutineScope(Dispatchers.IO)
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO)
         scope.launch {
             val db = CalDavDatabase.get(context)
             db.accountDao().getEnabled().forEach { account ->
@@ -233,4 +257,14 @@ class BootReceiver : BroadcastReceiver() {
             SyncScheduler.rescheduleAll(context)
         }
     }
+}
+
+private fun startOfDay(millis: Long): Long {
+    val cal = Calendar.getInstance()
+    cal.timeInMillis = millis
+    cal.set(Calendar.HOUR_OF_DAY, 0)
+    cal.set(Calendar.MINUTE, 0)
+    cal.set(Calendar.SECOND, 0)
+    cal.set(Calendar.MILLISECOND, 0)
+    return cal.timeInMillis
 }

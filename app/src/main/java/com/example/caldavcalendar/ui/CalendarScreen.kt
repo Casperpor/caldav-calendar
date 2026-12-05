@@ -22,6 +22,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Surface
@@ -45,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.caldavcalendar.model.EventEntity
+import com.example.caldavcalendar.sync.SyncProgressUi
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -76,6 +78,8 @@ fun CalendarScreen(
         }
     }
     val events by vm.eventsIn(rangeStart, rangeEnd).collectAsState(initial = emptyList())
+    val progress by vm.syncProgress.collectAsState()
+    val accountId = calendars.firstOrNull()?.accountId
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -106,6 +110,8 @@ fun CalendarScreen(
                     view = v
                     scope.launch { if (drawerState.isOpen) drawerState.close() }
                 },
+                progress = progress,
+                onSync = { accountId?.let { vm.syncRange(it, rangeStart, rangeEnd) } },
                 onOpenSettings = onOpenSettings
             )
 
@@ -250,6 +256,8 @@ private fun CalendarTopBar(
     onNext: () -> Unit,
     onToday: () -> Unit,
     onViewChange: (CalView) -> Unit,
+    progress: SyncProgressUi,
+    onSync: () -> Unit,
     onOpenSettings: () -> Unit
 ) {
     val title = remember(anchor, view) {
@@ -284,6 +292,9 @@ private fun CalendarTopBar(
                 IconButton(onClick = onToday) {
                     Icon(LocalIcons.CalendarMonth, contentDescription = "Сегодня")
                 }
+                IconButton(onClick = onSync, enabled = !progress.running) {
+                    Icon(LocalIcons.Refresh, contentDescription = "Синхронизировать")
+                }
                 IconButton(onClick = onOpenSettings) {
                     Icon(LocalIcons.Settings, contentDescription = "Настройки")
                 }
@@ -315,6 +326,36 @@ private fun CalendarTopBar(
                             )
                             .clickable { onViewChange(mode) }
                             .padding(horizontal = 12.dp, vertical = 5.dp)
+                    )
+                }
+            }
+            if (progress.running || progress.message.isNotEmpty()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 2.dp)
+                ) {
+                    if (progress.running) {
+                        LinearProgressIndicator(
+                            progress = progress.fraction,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(3.dp)
+                                .clip(RoundedCornerShape(2.dp))
+                        )
+                    }
+                    Text(
+                        text = if (progress.running) {
+                            if (progress.total > 0) {
+                                "${progress.phase}: ${progress.done} из ${progress.total}"
+                            } else {
+                                progress.phase
+                            }
+                        } else {
+                            progress.message
+                        },
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.outline
                     )
                 }
             }

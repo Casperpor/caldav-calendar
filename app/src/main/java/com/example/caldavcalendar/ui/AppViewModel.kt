@@ -11,6 +11,7 @@ import com.example.caldavcalendar.data.CalDavDatabase
 import com.example.caldavcalendar.model.AccountEntity
 import com.example.caldavcalendar.model.CalendarEntity
 import com.example.caldavcalendar.model.EventEntity
+import com.example.caldavcalendar.sync.SyncProgress
 import com.example.caldavcalendar.sync.SyncScheduler
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -21,6 +22,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     val accounts: Flow<List<AccountEntity>> = db.accountDao().observeAll()
     val visibleCalendars: Flow<List<CalendarEntity>> = db.calendarDao().observeVisible()
+
+    /** Прогресс синхронизации для индикатора в шапке. */
+    val syncProgress = SyncProgress.state
 
     fun calendarsOf(accountId: String): Flow<List<CalendarEntity>> =
         db.calendarDao().observeByAccount(accountId)
@@ -67,8 +71,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         db.accountDao().deleteById(id)
     }
 
-    fun syncNow(accountId: String, force: Boolean = false) {
-        SyncScheduler.syncNow(getApplication(), accountId, force)
+    fun syncNow(accountId: String, start: Long = 0L, end: Long = 0L, force: Boolean = false) {
+        SyncScheduler.syncNow(getApplication(), accountId, start, end, force)
+    }
+
+    /** Синхронизация открытого в календаре диапазона. */
+    fun syncRange(accountId: String, start: Long, end: Long) {
+        SyncScheduler.syncNow(getApplication(), accountId, start, end, force = false)
     }
 
     /** PROPFIND по корнюprincipal: находим все календари пользователя. */
