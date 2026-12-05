@@ -150,6 +150,18 @@ fun monthRange(anchor: Long): Pair<Long, Long> {
     return start to end
 }
 
+/** Границы недели (понедельник — воскресенье) для загрузки событий. */
+fun weekRange(anchor: Long): Pair<Long, Long> {
+    val cal = java.util.Calendar.getInstance()
+    cal.timeInMillis = startOfDay(anchor)
+    while (cal.get(java.util.Calendar.DAY_OF_WEEK) != java.util.Calendar.MONDAY) {
+        cal.add(java.util.Calendar.DAY_OF_MONTH, -1)
+    }
+    val start = cal.timeInMillis
+    cal.add(java.util.Calendar.DAY_OF_MONTH, 7)
+    return start to cal.timeInMillis
+}
+
 fun dayRange(millis: Long): Pair<Long, Long> {
     val cal = java.util.Calendar.getInstance()
     cal.timeInMillis = millis

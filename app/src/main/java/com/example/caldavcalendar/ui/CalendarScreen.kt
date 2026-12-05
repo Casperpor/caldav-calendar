@@ -52,7 +52,7 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-enum class CalView { MONTH, DAY, AGENDA }
+enum class CalView { MONTH, WEEK, DAY, AGENDA }
 
 @Composable
 fun CalendarScreen(
@@ -67,7 +67,11 @@ fun CalendarScreen(
     var view by remember { mutableStateOf(CalView.MONTH) }
 
     val (rangeStart, rangeEnd) = remember(anchor, view) {
-        if (view == CalView.DAY) dayRange(anchor) else monthRange(anchor)
+        when (view) {
+            CalView.DAY -> dayRange(anchor)
+            CalView.WEEK -> weekRange(anchor)
+            else -> monthRange(anchor)
+        }
     }
     val events by vm.eventsIn(rangeStart, rangeEnd).collectAsState(initial = emptyList())
 
@@ -86,6 +90,15 @@ fun CalendarScreen(
         Box(modifier = Modifier.fillMaxSize()) {
             when (view) {
                 CalView.MONTH -> MonthGrid(
+                    anchor = anchor,
+                    events = events,
+                    onDayClick = { day ->
+                        anchor = day
+                        view = CalView.DAY
+                    },
+                    onEventClick = onOpenEvent
+                )
+                CalView.WEEK -> WeekView(
                     anchor = anchor,
                     events = events,
                     onDayClick = { day ->
@@ -173,6 +186,7 @@ private fun CalendarTopBar(
                     Text(
                         text = when (mode) {
                             CalView.MONTH -> "Месяц"
+                            CalView.WEEK -> "Неделя"
                             CalView.DAY -> "День"
                             CalView.AGENDA -> "Список"
                         },
@@ -273,6 +287,98 @@ private fun MonthGrid(
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WeekView(
+    anchor: Long,
+    events: List<EventEntity>,
+    onDayClick: (Long) -> Unit,
+    onEventClick: (String) -> Unit
+) {
+    val days = remember(anchor) { buildWeekDays(anchor) }
+    val today = remember { startOfDay(System.currentTimeMillis()) }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp)
+        ) {
+            days.forEach { day ->
+                val isToday = day == today
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(2.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(
+                            if (isToday) MaterialTheme.colorScheme.primaryContainer
+                            else Color.Transparent
+                        )
+                        .clickable { onDayClick(day) },
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = SimpleDateFormat("EEEEE", Locale("ru"))
+                            .format(Date(day)).uppercase(Locale.US),
+                        fontSize = 9.sp,
+                        color = MaterialTheme.colorScheme.outline
+                    )
+                    Text(
+                        text = formatDayNumber(day),
+                        fontSize = 14.sp,
+                        fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
+                        color = if (isToday) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        }
+                    )
+                }
+            }
+        }
+
+        Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            days.forEach { day ->
+                val dayEvents = events
+                    .filter { isSameDay(it.startTime, day) }
+                    .sortedBy { it.startTime }
+
+                item(key = "day_$day") {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = formatDate(day),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (day == today) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
+                        if (dayEvents.isEmpty()) {
+                            Text(
+                                text = "  —",
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.outline
+                            )
+                        }
+                    }
+                }
+
+                items(dayEvents, key = { it.id }) { event ->
+                    EventRow(event = event, onClick = { onEventClick(event.id) })
                 }
             }
         }
@@ -393,6 +499,21 @@ private fun EventRow(event: EventEntity, onClick: () -> Unit) {
 
 // --- вспомогательные функции ---
 
+/** Семь дней недели (понедельник — воскресенье) с начала дня. */
+private fun buildWeekDays(anchor: Long): List<Long> {
+    val cal = Calendar.getInstance()
+    cal.timeInMillis = startOfDay(anchor)
+    while (cal.get(Calendar.DAY_OF_WEEK) != Calendar.MONDAY) {
+        cal.add(Calendar.DAY_OF_MONTH, -1)
+    }
+    val start = cal.timeInMillis
+    return (0 until 7).map { offset ->
+        val c = Calendar.getInstance().apply { timeInMillis = start }
+        c.add(Calendar.DAY_OF_MONTH, offset)
+        startOfDay(c.timeInMillis)
+    }
+}
+
 private fun buildMonthCells(anchor: Long): List<Long?> {
     val cal = Calendar.getInstance()
     cal.timeInMillis = anchor
@@ -424,6 +545,7 @@ private fun shift(anchor: Long, view: CalView, direction: Int): Long {
     cal.timeInMillis = anchor
     when (view) {
         CalView.DAY -> cal.add(Calendar.DAY_OF_MONTH, direction)
+        CalView.WEEK -> cal.add(Calendar.DAY_OF_MONTH, direction * 7)
         CalView.MONTH -> cal.add(Calendar.MONTH, direction)
         CalView.AGENDA -> cal.add(Calendar.MONTH, direction)
     }
