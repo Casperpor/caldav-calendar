@@ -13,12 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -62,7 +56,7 @@ fun AccountsScreen(
             Column(modifier = Modifier.fillMaxSize()) {
                 if (accounts.isEmpty()) {
                     EmptyState(
-                        icon = Icons.Default.AccountCircle,
+                        icon = LocalIcons.AccountCircle,
                         title = "Нет аккаунтов",
                         text = "Добавьте CalDAV-аккаунт для синхронизации календарей",
                         actionLabel = "Добавить аккаунт",
@@ -93,7 +87,7 @@ fun AccountsScreen(
                     .padding(16.dp),
                 containerColor = MaterialTheme.colorScheme.primary
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Добавить аккаунт")
+                Icon(LocalIcons.Add, contentDescription = "Добавить аккаунт")
             }
         }
     }
@@ -151,14 +145,14 @@ private fun AccountCard(
                     )
                 }
                 IconButton(onClick = onSync) {
-                    Icon(Icons.Default.Refresh, contentDescription = "Синхронизировать")
+                    Icon(LocalIcons.Refresh, contentDescription = "Синхронизировать")
                 }
                 IconButton(onClick = onEdit) {
-                    Icon(Icons.Default.Edit, contentDescription = "Календари")
+                    Icon(LocalIcons.Edit, contentDescription = "Календари")
                 }
                 IconButton(onClick = onDelete) {
                     Icon(
-                        Icons.Default.Delete,
+                        LocalIcons.Delete,
                         contentDescription = "Удалить",
                         tint = MaterialTheme.colorScheme.error
                     )
@@ -220,7 +214,7 @@ fun CalendarsScreen(
 
             if (calendars.isEmpty()) {
                 EmptyState(
-                    icon = Icons.Default.AccountCircle,
+                    icon = LocalIcons.AccountCircle,
                     title = "Календари не найдены",
                     text = "Проверьте адрес сервера и данные аккаунта"
                 )
@@ -297,7 +291,7 @@ private fun CalendarRow(
         }
 
         IconButton(onClick = { editing = true }) {
-            Icon(Icons.Default.Edit, contentDescription = "Переименовать")
+            Icon(LocalIcons.Edit, contentDescription = "Переименовать")
         }
     }
 

@@ -25,8 +25,8 @@ android {
         applicationId = "com.example.caldavcalendar"
         minSdk = 24
         targetSdk = 34
-        versionCode = (System.getenv("VERSION_CODE") ?: "14").toInt()
-        versionName = System.getenv("VERSION_NAME") ?: "1.5"
+        versionCode = (System.getenv("VERSION_CODE") ?: "15").toInt()
+        versionName = System.getenv("VERSION_NAME") ?: "1.6"
     }
 
     signingConfigs {
@@ -42,13 +42,17 @@ android {
 
     buildTypes {
         debug {
-            // Без applicationIdSuffix: пакет всегда com.example.caldavcalendar.
-            // Раньше debug-сборка имела суффикс ".debug", и на MIUI/HyperOS
-            // установка/обновление такого пакета вела себя непредсказуемо.
+            // R8 включён и для debug: без него APK ~16,7 МБ, и MIUI/Play Защита
+            // успевает «завершить» установку, так и не начав её.
             if (hasStableKeystore) {
                 signingConfig = signingConfigs.getByName("caldav")
             }
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
         release {
             if (hasStableKeystore) {
@@ -91,7 +95,6 @@ dependencies {
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.material:material-icons-extended")
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     implementation("androidx.room:room-runtime:2.6.1")

@@ -16,9 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -74,11 +71,11 @@ fun EventDetailScreen(
         actions = {
             event?.let { e ->
                 IconButton(onClick = { onEdit(e.id) }) {
-                    Icon(Icons.Default.Edit, contentDescription = "Изменить")
+                    Icon(LocalIcons.Edit, contentDescription = "Изменить")
                 }
                 IconButton(onClick = { confirmDelete = true }) {
                     Icon(
-                        Icons.Default.Delete,
+                        LocalIcons.Delete,
                         contentDescription = "Удалить",
                         tint = MaterialTheme.colorScheme.error
                     )
@@ -89,7 +86,7 @@ fun EventDetailScreen(
         val e = event
         if (e == null) {
             EmptyState(
-                icon = Icons.Default.Edit,
+                icon = LocalIcons.Edit,
                 title = "Событие не найдено",
                 text = "Возможно, оно было удалено"
             )

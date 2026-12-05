@@ -17,14 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -155,7 +147,7 @@ fun CalendarScreen(
                         .padding(16.dp),
                     containerColor = MaterialTheme.colorScheme.primary
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "Создать событие")
+                    Icon(LocalIcons.Add, contentDescription = "Создать событие")
                 }
             }
         }
@@ -200,7 +192,7 @@ private fun WeekDrawer(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            imageVector = Icons.Default.CalendarMonth,
+                            imageVector = LocalIcons.CalendarMonth,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                             tint = if (selected) {
@@ -234,7 +226,7 @@ private fun WeekDrawer(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    imageVector = Icons.Default.AccountCircle,
+                    imageVector = LocalIcons.AccountCircle,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
                     tint = MaterialTheme.colorScheme.outline
@@ -277,7 +269,7 @@ private fun CalendarTopBar(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onOpenDrawer) {
-                    Icon(Icons.Default.Menu, contentDescription = "Выбрать неделю")
+                    Icon(LocalIcons.Menu, contentDescription = "Выбрать неделю")
                 }
                 IconButton(onClick = onPrev) { Text("‹", fontSize = 22.sp) }
                 Text(
@@ -290,10 +282,10 @@ private fun CalendarTopBar(
                 )
                 IconButton(onClick = onNext) { Text("›", fontSize = 22.sp) }
                 IconButton(onClick = onToday) {
-                    Icon(Icons.Default.Today, contentDescription = "Сегодня")
+                    Icon(LocalIcons.CalendarMonth, contentDescription = "Сегодня")
                 }
                 IconButton(onClick = onOpenSettings) {
-                    Icon(Icons.Default.Settings, contentDescription = "Настройки")
+                    Icon(LocalIcons.Settings, contentDescription = "Настройки")
                 }
             }
             Row(
@@ -523,7 +515,7 @@ private fun DayList(
 
     if (dayEvents.isEmpty()) {
         EmptyState(
-            icon = Icons.Default.CalendarMonth,
+            icon = LocalIcons.CalendarMonth,
             title = "Нет событий",
             text = "На этот день ничего не запланировано"
         )
@@ -547,7 +539,7 @@ private fun AgendaList(
 ) {
     if (events.isEmpty()) {
         EmptyState(
-            icon = Icons.Default.CalendarMonth,
+            icon = LocalIcons.CalendarMonth,
             title = "Событий нет",
             text = "Добавьте аккаунт или создайте событие"
         )
