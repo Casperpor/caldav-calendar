@@ -129,7 +129,6 @@ object CalDavParser {
 
         var etag = ""
         var calendarData = ""
-        var status = ""
         var inProp = false
 
         var event = parser.eventType
@@ -139,7 +138,6 @@ object CalDavParser {
                     "prop" -> inProp = true
                     "getetag" -> if (inProp) etag = parser.nextText().trim().removeSurrounding("\"")
                     "calendar-data" -> if (inProp) calendarData = parser.nextText()
-                    "status" -> status = parser.nextText().trim()
                 }
                 XmlPullParser.END_TAG -> {
                     when (parser.name) {
@@ -151,7 +149,6 @@ object CalDavParser {
                             }
                             etag = ""
                             calendarData = ""
-                            status = ""
                         }
                     }
                 }
@@ -280,7 +277,7 @@ object CalDavParser {
         }
         for (fmt in formats) {
             try {
-                return fmt.parse(value).time
+                return fmt.parse(value)?.time
             } catch (e: Exception) {
                 // следующий формат
             }

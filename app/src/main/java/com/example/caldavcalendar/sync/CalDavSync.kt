@@ -105,7 +105,7 @@ class CalDavSyncWorker(
         }
 
         // 3. Применение
-        applyChanges(calendar, account.id, incoming, serverCtag, serverToken)
+        applyChanges(calendar, incoming, serverCtag, serverToken)
     }
 
     private fun fullQuery(client: CalDavClient, calendar: CalendarEntity, accountId: String): List<EventEntity> {
@@ -138,7 +138,6 @@ class CalDavSyncWorker(
 
     private suspend fun applyChanges(
         calendar: CalendarEntity,
-        accountId: String,
         incoming: List<EventEntity>,
         ctag: String,
         token: String
