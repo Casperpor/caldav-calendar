@@ -9,8 +9,8 @@ Debuggable builds are no longer name minified and all code optimizations and obf
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :app:checkKotlinGradlePluginConfigurationErrors
-> Task :app:generateDebugResValues FROM-CACHE
 > Task :app:checkDebugAarMetadata
+> Task :app:generateDebugResValues FROM-CACHE
 > Task :app:mapDebugSourceSetPaths
 > Task :app:generateDebugResources FROM-CACHE
 > Task :app:mergeDebugResources FROM-CACHE
@@ -21,10 +21,10 @@ Debuggable builds are no longer name minified and all code optimizations and obf
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
 > Task :app:javaPreCompileDebug FROM-CACHE
+> Task :app:processDebugManifestForPackage
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
-> Task :app:processDebugManifestForPackage
 > Task :app:mergeDebugAssets
 > Task :app:compressDebugAssets FROM-CACHE
 > Task :app:checkDebugDuplicateClasses
@@ -46,14 +46,14 @@ Debuggable builds are no longer name minified and all code optimizations and obf
 > Task :app:compileDebugJavaWithJavac
 > Task :app:mergeDebugGeneratedProguardFiles
 > Task :app:processDebugJavaRes
-> Task :app:mergeDebugJavaResource
 > Task :app:expandDebugArtProfileWildcards
+> Task :app:mergeDebugJavaResource
 > Task :app:minifyDebugWithR8
 > Task :app:shrinkDebugRes
 > Task :app:packageDebug
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796487435516.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796487435765.json
 
-BUILD SUCCESSFUL in 1m 11s
+BUILD SUCCESSFUL in 1m 40s
 40 actionable tasks: 31 executed, 9 from cache
