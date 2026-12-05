@@ -25,8 +25,8 @@ android {
         applicationId = "com.example.caldavcalendar"
         minSdk = 24
         targetSdk = 34
-        versionCode = (System.getenv("VERSION_CODE") ?: "15").toInt()
-        versionName = System.getenv("VERSION_NAME") ?: "1.6"
+        versionCode = (System.getenv("VERSION_CODE") ?: "16").toInt()
+        versionName = System.getenv("VERSION_NAME") ?: "1.7"
     }
 
     signingConfigs {
