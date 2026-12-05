@@ -5,44 +5,44 @@ Daemon will be stopped at the end of the build
 > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :app:checkKotlinGradlePluginConfigurationErrors
 > Task :app:checkDebugAarMetadata
-> Task :app:generateDebugResValues
+> Task :app:generateDebugResValues FROM-CACHE
 > Task :app:mapDebugSourceSetPaths
-> Task :app:generateDebugResources
-> Task :app:packageDebugResources
+> Task :app:generateDebugResources FROM-CACHE
+> Task :app:mergeDebugResources FROM-CACHE
+> Task :app:packageDebugResources FROM-CACHE
+> Task :app:parseDebugLocalResources FROM-CACHE
 > Task :app:createDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksDebug
-> Task :app:mergeDebugResources
-> Task :app:parseDebugLocalResources
-> Task :app:processDebugMainManifest
-> Task :app:processDebugManifest
-> Task :app:javaPreCompileDebug
+> Task :app:extractDeepLinksDebug FROM-CACHE
+> Task :app:processDebugMainManifest FROM-CACHE
+> Task :app:processDebugManifest FROM-CACHE
+> Task :app:processDebugManifestForPackage FROM-CACHE
+> Task :app:processDebugResources FROM-CACHE
+> Task :app:javaPreCompileDebug FROM-CACHE
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
-> Task :app:compressDebugAssets
-> Task :app:desugarDebugFileDependencies
+> Task :app:compressDebugAssets FROM-CACHE
+> Task :app:desugarDebugFileDependencies FROM-CACHE
 > Task :app:mergeDebugStartupProfile
 > Task :app:mergeDebugJniLibFolders
 > Task :app:checkDebugDuplicateClasses
 > Task :app:mergeDebugNativeLibs NO-SOURCE
-> Task :app:processDebugManifestForPackage
-> Task :app:mergeExtDexDebug
+> Task :app:mergeExtDexDebug FROM-CACHE
+> Task :app:mergeLibDexDebug FROM-CACHE
 > Task :app:stripDebugDebugSymbols NO-SOURCE
-> Task :app:mergeLibDexDebug
-> Task :app:processDebugResources
 > Task :app:validateSigningDebug
 > Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
 > Task :app:kaptGenerateStubsDebugKotlin
-> Task :app:kaptDebugKotlin
+> Task :app:kaptDebugKotlin FROM-CACHE
 
 > Task :app:compileDebugKotlin FAILED
-e: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/com/example/caldavcalendar/sync/CalDavSync.kt:16:22 Unresolved reference: runInTransaction
+e: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/com/example/caldavcalendar/sync/CalDavSync.kt:172:9 Unresolved reference. None of the following candidates is applicable because of receiver type mismatch: 
+public suspend fun <R> RoomDatabase.withTransaction(block: suspend () -> TypeVariable(R)): TypeVariable(R) defined in androidx.room
 e: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/com/example/caldavcalendar/sync/CalDavSync.kt:173:46 Suspension functions can be called only within coroutine body
 e: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/com/example/caldavcalendar/sync/CalDavSync.kt:174:46 Suspension functions can be called only within coroutine body
-e: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/com/example/caldavcalendar/ui/AccountsScreen.kt:90:22 'fun Modifier.align(alignment: Alignment): Modifier' can't be called in this context by implicit receiver. Use the explicit one if necessary
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796460431527.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796460721671.json
 
 FAILURE: Build failed with an exception.
 
@@ -256,5 +256,5 @@ Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilat
 	... 2 more
 
 
-BUILD FAILED in 2m 29s
-30 actionable tasks: 30 executed
+BUILD FAILED in 19s
+30 actionable tasks: 14 executed, 16 from cache
