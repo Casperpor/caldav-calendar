@@ -21,12 +21,12 @@ Debuggable builds are no longer name minified and all code optimizations and obf
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
 > Task :app:javaPreCompileDebug FROM-CACHE
-> Task :app:processDebugManifestForPackage
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
 > Task :app:compressDebugAssets FROM-CACHE
+> Task :app:processDebugManifestForPackage
 > Task :app:checkDebugDuplicateClasses
 > Task :app:mergeDebugArtProfile
 > Task :app:extractProguardFiles
@@ -49,7 +49,7 @@ e: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/co
 e: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/com/example/caldavcalendar/sync/CalDavSync.kt:146:63 Too many arguments for public abstract suspend fun getInRange(start: Long, end: Long): List<EventEntity> defined in com.example.caldavcalendar.data.EventDao
 e: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/com/example/caldavcalendar/sync/CalDavSync.kt:244:15 Unresolved reference: launch
 e: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/com/example/caldavcalendar/sync/CalDavSync.kt:246:29 Suspend function 'getEnabled' should be called only from a coroutine or another suspend function
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796482393322.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796482401195.json
 
 FAILURE: Build failed with an exception.
 
@@ -263,5 +263,5 @@ Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilat
 	... 2 more
 
 
-BUILD FAILED in 24s
+BUILD FAILED in 28s
 31 actionable tasks: 23 executed, 8 from cache
