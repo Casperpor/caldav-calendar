@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -109,7 +110,10 @@ fun CalendarScreen(
                 onPrev = { anchor = shift(anchor, view, -1) },
                 onNext = { anchor = shift(anchor, view, +1) },
                 onToday = { anchor = System.currentTimeMillis() },
-                onViewChange = { view = it },
+                onViewChange = { v ->
+                    view = v
+                    scope.launch { if (drawerState.isOpen) drawerState.close() }
+                },
                 onOpenSettings = onOpenSettings
             )
 
@@ -422,22 +426,34 @@ private fun WeekView(
     val days = remember(anchor) { buildWeekDays(anchor) }
     val today = remember { startOfDay(System.currentTimeMillis()) }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp)
-        ) {
-            days.forEach { day ->
-                val isToday = day == today
+    Row(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 2.dp, vertical = 4.dp)
+    ) {
+        days.forEach { day ->
+            val isToday = day == today
+            val dayEvents = events
+                .filter { isSameDay(it.startTime, day) }
+                .sortedBy { it.startTime }
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .padding(horizontal = 1.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
                 Column(
                     modifier = Modifier
-                        .weight(1f)
-                        .padding(2.dp)
+                        .fillMaxWidth()
                         .clip(RoundedCornerShape(8.dp))
                         .background(
                             if (isToday) MaterialTheme.colorScheme.primaryContainer
                             else Color.Transparent
                         )
-                        .clickable { onDayClick(day) },
+                        .clickable { onDayClick(day) }
+                        .padding(vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
@@ -457,47 +473,38 @@ private fun WeekView(
                         }
                     )
                 }
-            }
-        }
 
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 4.dp),
+                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
+                )
 
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            days.forEach { day ->
-                val dayEvents = events
-                    .filter { isSameDay(it.startTime, day) }
-                    .sortedBy { it.startTime }
-
-                item(key = "day_$day") {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = formatDate(day),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = if (day == today) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            }
-                        )
-                        if (dayEvents.isEmpty()) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxHeight(),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    items(dayEvents, key = { it.id }) { event ->
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(Color(event.color).copy(alpha = 0.18f))
+                                .clickable { onEventClick(event.id) }
+                                .padding(horizontal = 4.dp, vertical = 4.dp)
+                        ) {
                             Text(
-                                text = "  —",
-                                fontSize = 12.sp,
-                                color = MaterialTheme.colorScheme.outline
+                                text = if (event.isAllDay) "весь день" else formatTime(event.startTime),
+                                fontSize = 8.sp,
+                                color = Color(event.color)
+                            )
+                            Text(
+                                text = event.summary.ifEmpty { "—" },
+                                fontSize = 9.sp,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
-                }
-
-                items(dayEvents, key = { it.id }) { event ->
-                    EventRow(event = event, onClick = { onEventClick(event.id) })
                 }
             }
         }
