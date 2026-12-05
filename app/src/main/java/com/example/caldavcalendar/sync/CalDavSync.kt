@@ -169,7 +169,7 @@ class CalDavSyncWorker(
             }
         }
 
-        withTransaction(db) {
+        db.withTransaction {
             toInsert.forEach { db.eventDao().insert(it) }
             toUpdate.forEach { db.eventDao().update(it) }
         }
