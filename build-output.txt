@@ -21,8 +21,8 @@ Debuggable builds are no longer name minified and all code optimizations and obf
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
 > Task :app:javaPreCompileDebug FROM-CACHE
-> Task :app:mergeDebugShaders
 > Task :app:processDebugManifestForPackage
+> Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
@@ -42,11 +42,7 @@ Debuggable builds are no longer name minified and all code optimizations and obf
 > Task :app:bundleDebugResources
 > Task :app:kaptGenerateStubsDebugKotlin
 > Task :app:kaptDebugKotlin
-
 > Task :app:compileDebugKotlin
-w: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/com/example/caldavcalendar/sync/CalDavSync.kt:44:13 Variable 'force' is never used
-w: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/com/example/caldavcalendar/ui/CalendarScreen.kt:339:25 'LinearProgressIndicator(Float, Modifier = ..., Color = ..., Color = ..., StrokeCap = ...): Unit' is deprecated. Use the overload that takes `progress` as a lambda
-
 > Task :app:compileDebugJavaWithJavac
 > Task :app:mergeDebugGeneratedProguardFiles
 > Task :app:processDebugJavaRes
@@ -57,7 +53,7 @@ w: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/co
 > Task :app:packageDebug
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796482936825.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796483399932.json
 
-BUILD SUCCESSFUL in 1m 44s
+BUILD SUCCESSFUL in 1m 25s
 40 actionable tasks: 32 executed, 8 from cache
