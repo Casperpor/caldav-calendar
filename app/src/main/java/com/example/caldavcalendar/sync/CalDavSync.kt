@@ -22,6 +22,7 @@ import com.example.caldavcalendar.data.CalDavDatabase
 import com.example.caldavcalendar.model.AccountEntity
 import com.example.caldavcalendar.model.CalendarEntity
 import com.example.caldavcalendar.model.EventEntity
+import kotlinx.coroutines.launch
 import java.util.Calendar
 import java.util.concurrent.TimeUnit
 
@@ -84,7 +85,7 @@ class CalDavSyncWorker(
         val error = if (failures == 0) "" else "$failures calendar(s) failed"
         db.accountDao().updateSyncResult(accountId, System.currentTimeMillis(), result, error)
 
-        if (failures == 0) {
+        return if (failures == 0) {
             SyncProgress.finish("Готово: $done")
             ListenableWorker.Result.success()
         } else {
@@ -143,7 +144,7 @@ class CalDavSyncWorker(
         incoming: List<EventEntity>,
         fullSync: Boolean
     ) {
-        val local = db.eventDao().getInRange(calendar.id, 0L, Long.MAX_VALUE)
+        val local = db.eventDao().getByCalendar(calendar.id)
         val localByUid = local.associateBy { it.uid }
         val incomingByUid = incoming.associateBy { it.uid }
 

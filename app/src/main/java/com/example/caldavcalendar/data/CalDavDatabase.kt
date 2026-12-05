@@ -135,14 +135,32 @@ interface EventDao {
     @Query("SELECT * FROM events WHERE uid = :uid")
     suspend fun getByUid(uid: String): EventEntity?
 
-    @Query("SELECT * FROM events WHERE isDeleted = 0 AND startTime < :end AND endTime > :start ORDER BY startTime")
+    @Query("""
+        SELECT e.* FROM events e
+        JOIN calendars c ON c.id = e.calendarId
+        WHERE c.isVisible = 1 AND e.isDeleted = 0
+          AND e.startTime < :end AND e.endTime > :start
+        ORDER BY e.startTime
+    """)
     fun observeInRange(start: Long, end: Long): Flow<List<EventEntity>>
 
-    @Query("SELECT * FROM events WHERE isDeleted = 0 AND startTime < :end AND endTime > :start ORDER BY startTime")
+    @Query("""
+        SELECT e.* FROM events e
+        JOIN calendars c ON c.id = e.calendarId
+        WHERE c.isVisible = 1 AND e.isDeleted = 0
+          AND e.startTime < :end AND e.endTime > :start
+        ORDER BY e.startTime
+    """)
     suspend fun getInRange(start: Long, end: Long): List<EventEntity>
 
     @Query("SELECT * FROM events WHERE calendarId = :calendarId AND isDeleted = 0 ORDER BY startTime")
     fun observeByCalendar(calendarId: String): Flow<List<EventEntity>>
+
+    @Query("SELECT * FROM events WHERE calendarId = :calendarId AND isDeleted = 0 ORDER BY startTime")
+    suspend fun getByCalendar(calendarId: String): List<EventEntity>
+
+    @Query("SELECT * FROM events WHERE calendarId = :calendarId AND isDeleted = 0 AND startTime < :end AND endTime > :start ORDER BY startTime")
+    suspend fun getCalendarInRange(calendarId: String, start: Long, end: Long): List<EventEntity>
 
     @Query("SELECT * FROM events WHERE accountId = :accountId AND dirty = 1")
     suspend fun getDirty(accountId: String): List<EventEntity>
