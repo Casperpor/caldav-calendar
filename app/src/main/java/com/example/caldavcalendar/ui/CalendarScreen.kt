@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,24 +17,30 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Today
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.caldavcalendar.model.EventEntity
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -66,6 +72,9 @@ fun CalendarScreen(
     var anchor by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var view by remember { mutableStateOf(CalView.MONTH) }
 
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+
     val (rangeStart, rangeEnd) = remember(anchor, view) {
         when (view) {
             CalView.DAY -> dayRange(anchor)
@@ -75,57 +84,162 @@ fun CalendarScreen(
     }
     val events by vm.eventsIn(rangeStart, rangeEnd).collectAsState(initial = emptyList())
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        CalendarTopBar(
-            anchor = anchor,
-            view = view,
-            onPrev = { anchor = shift(anchor, view, -1) },
-            onNext = { anchor = shift(anchor, view, +1) },
-            onToday = { anchor = System.currentTimeMillis() },
-            onViewChange = { view = it },
-            onOpenAccounts = onOpenAccounts,
-            onOpenSettings = onOpenSettings
-        )
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            WeekDrawer(
+                anchor = anchor,
+                onPickWeek = { monday ->
+                    anchor = monday
+                    view = CalView.WEEK
+                    scope.launch { drawerState.close() }
+                },
+                onOpenAccounts = {
+                    scope.launch { drawerState.close() }
+                    onOpenAccounts()
+                }
+            )
+        }
+    ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            CalendarTopBar(
+                anchor = anchor,
+                view = view,
+                onOpenDrawer = { scope.launch { drawerState.open() } },
+                onPrev = { anchor = shift(anchor, view, -1) },
+                onNext = { anchor = shift(anchor, view, +1) },
+                onToday = { anchor = System.currentTimeMillis() },
+                onViewChange = { view = it },
+                onOpenSettings = onOpenSettings
+            )
 
-        Box(modifier = Modifier.fillMaxSize()) {
-            when (view) {
-                CalView.MONTH -> MonthGrid(
-                    anchor = anchor,
-                    events = events,
-                    onDayClick = { day ->
-                        anchor = day
-                        view = CalView.DAY
-                    },
-                    onEventClick = onOpenEvent
-                )
-                CalView.WEEK -> WeekView(
-                    anchor = anchor,
-                    events = events,
-                    onDayClick = { day ->
-                        anchor = day
-                        view = CalView.DAY
-                    },
-                    onEventClick = onOpenEvent
-                )
-                CalView.DAY -> DayList(
-                    anchor = anchor,
-                    events = events,
-                    onEventClick = onOpenEvent
-                )
-                CalView.AGENDA -> AgendaList(
-                    events = events,
-                    onEventClick = onOpenEvent
-                )
+            Box(modifier = Modifier.fillMaxSize()) {
+                when (view) {
+                    CalView.MONTH -> MonthGrid(
+                        anchor = anchor,
+                        events = events,
+                        onDayClick = { day ->
+                            anchor = day
+                            view = CalView.DAY
+                        },
+                        onEventClick = onOpenEvent
+                    )
+                    CalView.WEEK -> WeekView(
+                        anchor = anchor,
+                        events = events,
+                        onDayClick = { day ->
+                            anchor = day
+                            view = CalView.DAY
+                        },
+                        onEventClick = onOpenEvent
+                    )
+                    CalView.DAY -> DayList(
+                        anchor = anchor,
+                        events = events,
+                        onEventClick = onOpenEvent
+                    )
+                    CalView.AGENDA -> AgendaList(
+                        events = events,
+                        onEventClick = onOpenEvent
+                    )
+                }
+
+                FloatingActionButton(
+                    onClick = { onCreateEvent(calendars.firstOrNull()?.id) },
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(16.dp),
+                    containerColor = MaterialTheme.colorScheme.primary
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = "Создать событие")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WeekDrawer(
+    anchor: Long,
+    onPickWeek: (Long) -> Unit,
+    onOpenAccounts: () -> Unit
+) {
+    val weeks = remember(anchor) { buildWeekOptions(anchor) }
+    val currentWeek = remember(anchor) { startOfWeek(anchor) }
+
+    Surface(color = MaterialTheme.colorScheme.surface) {
+        Column(
+            modifier = Modifier
+                .width(300.dp)
+                .fillMaxSize()
+                .padding(vertical = 12.dp)
+        ) {
+            Text(
+                text = "Выбрать неделю",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            )
+
+            LazyColumn(modifier = Modifier.weight(1f)) {
+                items(weeks, key = { it.first }) { (monday, label) ->
+                    val selected = monday == currentWeek
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                if (selected) MaterialTheme.colorScheme.primaryContainer
+                                else Color.Transparent
+                            )
+                            .clickable { onPickWeek(monday) }
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.CalendarMonth,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                            tint = if (selected) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.outline
+                            }
+                        )
+                        Text(
+                            text = label,
+                            fontSize = 14.sp,
+                            color = if (selected) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                            modifier = Modifier.padding(start = 12.dp)
+                        )
+                    }
+                }
             }
 
-            FloatingActionButton(
-                onClick = { onCreateEvent(calendars.firstOrNull()?.id) },
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+
+            Row(
                 modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(16.dp),
-                containerColor = MaterialTheme.colorScheme.primary
+                    .fillMaxWidth()
+                    .clickable { onOpenAccounts() }
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Создать событие")
+                Icon(
+                    imageVector = Icons.Default.AccountCircle,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                    tint = MaterialTheme.colorScheme.outline
+                )
+                Text(
+                    text = "Аккаунты и календари",
+                    fontSize = 14.sp,
+                    modifier = Modifier.padding(start = 12.dp)
+                )
             }
         }
     }
@@ -135,39 +249,40 @@ fun CalendarScreen(
 private fun CalendarTopBar(
     anchor: Long,
     view: CalView,
+    onOpenDrawer: () -> Unit,
     onPrev: () -> Unit,
     onNext: () -> Unit,
     onToday: () -> Unit,
     onViewChange: (CalView) -> Unit,
-    onOpenAccounts: () -> Unit,
     onOpenSettings: () -> Unit
 ) {
     val title = remember(anchor, view) {
-        val fmt = if (view == CalView.DAY) {
-            SimpleDateFormat("EEEE, d MMMM", Locale("ru"))
-        } else {
-            SimpleDateFormat("MMMM yyyy", Locale("ru"))
+        when (view) {
+            CalView.DAY -> SimpleDateFormat("EEE, d MMMM", Locale("ru"))
+                .format(Date(anchor)).replaceFirstChar { it.uppercase() }
+            CalView.WEEK -> weekLabel(startOfWeek(anchor))
+            else -> SimpleDateFormat("MMMM yyyy", Locale("ru"))
+                .format(Date(anchor)).replaceFirstChar { it.uppercase() }
         }
-        fmt.format(Date(anchor)).replaceFirstChar { it.uppercase() }
     }
 
     Surface(color = MaterialTheme.colorScheme.surface) {
         Column {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onOpenAccounts) {
-                    Icon(Icons.Default.Menu, contentDescription = "Аккаунты")
+                IconButton(onClick = onOpenDrawer) {
+                    Icon(Icons.Default.Menu, contentDescription = "Выбрать неделю")
                 }
                 IconButton(onClick = onPrev) { Text("‹", fontSize = 22.sp) }
                 Text(
                     text = title,
-                    fontSize = 18.sp,
+                    fontSize = 17.sp,
                     fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).padding(horizontal = 2.dp)
                 )
                 IconButton(onClick = onNext) { Text("›", fontSize = 22.sp) }
                 IconButton(onClick = onToday) {
@@ -191,7 +306,11 @@ private fun CalendarTopBar(
                             CalView.AGENDA -> "Список"
                         },
                         fontSize = 13.sp,
-                        color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                        color = if (selected) {
+                            MaterialTheme.colorScheme.onPrimary
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
                             .background(
@@ -391,7 +510,9 @@ private fun DayList(
     events: List<EventEntity>,
     onEventClick: (String) -> Unit
 ) {
-    val dayEvents = events.filter { isSameDay(it.startTime, anchor) }.sortedBy { it.startTime }
+    val dayEvents = events
+        .filter { isSameDay(it.startTime, anchor) }
+        .sortedBy { it.startTime }
 
     if (dayEvents.isEmpty()) {
         EmptyState(
@@ -499,14 +620,39 @@ private fun EventRow(event: EventEntity, onClick: () -> Unit) {
 
 // --- вспомогательные функции ---
 
-/** Семь дней недели (понедельник — воскресенье) с начала дня. */
-private fun buildWeekDays(anchor: Long): List<Long> {
-    val cal = Calendar.getInstance()
-    cal.timeInMillis = startOfDay(anchor)
+/** Начало недели (понедельник) для anchor. */
+private fun startOfWeek(anchor: Long): Long {
+    val cal = Calendar.getInstance().apply { timeInMillis = startOfDay(anchor) }
     while (cal.get(Calendar.DAY_OF_WEEK) != Calendar.MONDAY) {
         cal.add(Calendar.DAY_OF_MONTH, -1)
     }
-    val start = cal.timeInMillis
+    return cal.timeInMillis
+}
+
+/** Подпись недели: «5 декабря – 11 декабря 2026». */
+private fun weekLabel(monday: Long): String {
+    val sundayCal = Calendar.getInstance().apply { timeInMillis = monday }
+    sundayCal.add(Calendar.DAY_OF_MONTH, 6)
+    val sunday = sundayCal.timeInMillis
+    val fmt = SimpleDateFormat("d MMMM", Locale("ru"))
+    val year = Calendar.getInstance().apply { timeInMillis = sunday }.get(Calendar.YEAR)
+    return "${fmt.format(Date(monday))} – ${fmt.format(Date(sunday))} $year"
+}
+
+/** 13 недель вокруг недели anchor: подписи и понедельники. */
+private fun buildWeekOptions(anchor: Long): List<Pair<Long, String>> {
+    val base = startOfWeek(anchor)
+    return (-6..6).map { offset ->
+        val c = Calendar.getInstance().apply { timeInMillis = base }
+        c.add(Calendar.DAY_OF_MONTH, offset * 7)
+        val monday = startOfDay(c.timeInMillis)
+        monday to weekLabel(monday)
+    }
+}
+
+/** Семь дней недели (понедельник — воскресенье) с начала дня. */
+private fun buildWeekDays(anchor: Long): List<Long> {
+    val start = startOfWeek(anchor)
     return (0 until 7).map { offset ->
         val c = Calendar.getInstance().apply { timeInMillis = start }
         c.add(Calendar.DAY_OF_MONTH, offset)

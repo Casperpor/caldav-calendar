@@ -57,8 +57,6 @@ import java.util.Date
 import java.util.Locale
 import java.util.UUID
 
-private val dateTimeFormat = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale("ru"))
-
 @Composable
 fun EventDetailScreen(
     eventId: String,
@@ -223,24 +221,32 @@ fun EventEditScreen(
             }
 
             PickerRow(
-                label = "Начало",
-                value = if (allDay) {
-                    SimpleDateFormat("d MMMM yyyy", Locale("ru")).format(Date(startMillis))
-                } else {
-                    dateTimeFormat.format(Date(startMillis))
-                },
-                onClick = { editingField = "start" }
+                label = "Начало, дата",
+                value = SimpleDateFormat("d MMMM yyyy", Locale("ru")).format(Date(startMillis)),
+                onClick = { editingField = "startDate" }
             )
 
+            if (!allDay) {
+                PickerRow(
+                    label = "Начало, время",
+                    value = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(startMillis)),
+                    onClick = { editingField = "startTime" }
+                )
+            }
+
             PickerRow(
-                label = "Конец",
-                value = if (allDay) {
-                    SimpleDateFormat("d MMMM yyyy", Locale("ru")).format(Date(endMillis))
-                } else {
-                    dateTimeFormat.format(Date(endMillis))
-                },
-                onClick = { editingField = "end" }
+                label = "Конец, дата",
+                value = SimpleDateFormat("d MMMM yyyy", Locale("ru")).format(Date(endMillis)),
+                onClick = { editingField = "endDate" }
             )
+
+            if (!allDay) {
+                PickerRow(
+                    label = "Конец, время",
+                    value = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(endMillis)),
+                    onClick = { editingField = "endTime" }
+                )
+            }
 
             Text("Цвет", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -322,28 +328,57 @@ fun EventEditScreen(
         }
 
         editingField?.let { field ->
-            DateTimePickerDialog(
-                initialMillis = if (field == "start") startMillis else endMillis,
-                allDay = allDay,
-                onDismiss = { editingField = null },
-                onConfirm = { picked ->
-                    if (field == "start") {
-                        startMillis = picked
-                        if (endMillis <= picked) {
+            when (field) {
+                "startDate" -> DatePickerDialog(
+                    initialMillis = startMillis,
+                    onDismiss = { editingField = null },
+                    onConfirm = { picked ->
+                        startMillis = withDatePart(startMillis, picked)
+                        if (endMillis < startMillis) {
                             endMillis = if (allDay) {
-                                val c = Calendar.getInstance().apply { timeInMillis = picked }
+                                val c = Calendar.getInstance().apply { timeInMillis = startMillis }
                                 c.add(Calendar.DAY_OF_MONTH, 1)
                                 c.timeInMillis
                             } else {
-                                picked + 3_600_000L
+                                startMillis + 3_600_000L
                             }
                         }
-                    } else {
-                        endMillis = picked
+                        editingField = null
                     }
-                    editingField = null
-                }
-            )
+                )
+                "startTime" -> TimePickerDialog(
+                    initialMillis = startMillis,
+                    onDismiss = { editingField = null },
+                    onConfirm = { picked ->
+                        startMillis = withTimePart(startMillis, picked.first, picked.second)
+                        if (endMillis < startMillis) endMillis = startMillis + 3_600_000L
+                        editingField = null
+                    }
+                )
+                "endDate" -> DatePickerDialog(
+                    initialMillis = endMillis,
+                    onDismiss = { editingField = null },
+                    onConfirm = { picked ->
+                        val target = withDatePart(endMillis, picked)
+                        endMillis = if (allDay) {
+                            val c = Calendar.getInstance().apply { timeInMillis = target }
+                            c.add(Calendar.DAY_OF_MONTH, 1)
+                            c.timeInMillis
+                        } else {
+                            target
+                        }
+                        editingField = null
+                    }
+                )
+                "endTime" -> TimePickerDialog(
+                    initialMillis = endMillis,
+                    onDismiss = { editingField = null },
+                    onConfirm = { picked ->
+                        endMillis = withTimePart(endMillis, picked.first, picked.second)
+                        editingField = null
+                    }
+                )
+            }
         }
     }
 }
@@ -381,16 +416,56 @@ private fun PickerRow(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DateTimePickerDialog(
+private fun DatePickerDialog(
     initialMillis: Long,
-    allDay: Boolean,
     onDismiss: () -> Unit,
     onConfirm: (Long) -> Unit
 ) {
-    val initial = remember { Calendar.getInstance().apply { timeInMillis = initialMillis } }
     val dateState = rememberDatePickerState(
         initialSelectedDateMillis = toUtcMidnight(initialMillis)
     )
+
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 6.dp
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = "Выберите дату",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+
+                DatePicker(state = dateState, showModeToggle = false)
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    TextButton(onClick = onDismiss) { Text("Отмена") }
+                    TextButton(onClick = {
+                        onConfirm(dateState.selectedDateMillis ?: toUtcMidnight(initialMillis))
+                    }) { Text("ОК") }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TimePickerDialog(
+    initialMillis: Long,
+    onDismiss: () -> Unit,
+    onConfirm: (Pair<Int, Int>) -> Unit
+) {
+    val initial = remember { Calendar.getInstance().apply { timeInMillis = initialMillis } }
     val timeState = rememberTimePickerState(
         initialHour = initial.get(Calendar.HOUR_OF_DAY),
         initialMinute = initial.get(Calendar.MINUTE),
@@ -404,23 +479,17 @@ private fun DateTimePickerDialog(
             tonalElevation = 6.dp
         ) {
             Column(
-                modifier = Modifier
-                    .padding(16.dp)
-                    .verticalScroll(rememberScrollState()),
+                modifier = Modifier.padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = if (allDay) "Выберите дату" else "Выберите дату и время",
+                    text = "Выберите время",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
 
-                DatePicker(state = dateState, showModeToggle = false)
-
-                if (!allDay) {
-                    TimePicker(state = timeState)
-                }
+                TimePicker(state = timeState)
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -428,11 +497,7 @@ private fun DateTimePickerDialog(
                 ) {
                     TextButton(onClick = onDismiss) { Text("Отмена") }
                     TextButton(onClick = {
-                        val pickedDate = dateState.selectedDateMillis
-                            ?: toUtcMidnight(initialMillis)
-                        val hour = if (allDay) 0 else timeState.hour
-                        val minute = if (allDay) 0 else timeState.minute
-                        onConfirm(combineUtcDateWithLocalTime(pickedDate, hour, minute))
+                        onConfirm(timeState.hour to timeState.minute)
                     }) { Text("ОК") }
                 }
             }
@@ -454,16 +519,24 @@ private fun toUtcMidnight(localMillis: Long): Long {
     return utc.timeInMillis
 }
 
-/** Дата из DatePicker (UTC-полночь) + локальные часы/минуты → локальный timestamp. */
-private fun combineUtcDateWithLocalTime(dateUtcMillis: Long, hour: Int, minute: Int): Long {
+/** Дата из DatePicker (UTC-полночь), перенесённая в локальную дату с сохранением времени. */
+private fun withDatePart(localMillis: Long, dateUtcMillis: Long): Long {
     val utc = Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"))
     utc.timeInMillis = dateUtcMillis
-    val year = utc.get(Calendar.YEAR)
-    val month = utc.get(Calendar.MONTH)
-    val day = utc.get(Calendar.DAY_OF_MONTH)
-    val local = Calendar.getInstance()
-    local.clear()
-    local.set(year, month, day, hour, minute, 0)
+    val local = Calendar.getInstance().apply { timeInMillis = localMillis }
+    local.set(Calendar.YEAR, utc.get(Calendar.YEAR))
+    local.set(Calendar.MONTH, utc.get(Calendar.MONTH))
+    local.set(Calendar.DAY_OF_MONTH, utc.get(Calendar.DAY_OF_MONTH))
+    return local.timeInMillis
+}
+
+/** Локальные часы/минуты, перенесённые в timestamp с сохранением даты. */
+private fun withTimePart(localMillis: Long, hour: Int, minute: Int): Long {
+    val local = Calendar.getInstance().apply { timeInMillis = localMillis }
+    local.set(Calendar.HOUR_OF_DAY, hour)
+    local.set(Calendar.MINUTE, minute)
+    local.set(Calendar.SECOND, 0)
+    local.set(Calendar.MILLISECOND, 0)
     return local.timeInMillis
 }
 
