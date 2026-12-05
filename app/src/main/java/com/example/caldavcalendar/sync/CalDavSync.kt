@@ -13,7 +13,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
-import androidx.room.runInTransaction
+import androidx.room.withTransaction
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -169,7 +169,7 @@ class CalDavSyncWorker(
             }
         }
 
-        db.runInTransaction {
+        withTransaction(db) {
             toInsert.forEach { db.eventDao().insert(it) }
             toUpdate.forEach { db.eventDao().update(it) }
         }

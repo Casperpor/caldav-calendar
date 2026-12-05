@@ -58,28 +58,30 @@ fun AccountsScreen(
     var pendingDelete by remember { mutableStateOf<AccountEntity?>(null) }
 
     ScreenScaffold(title = "Аккаунты", onBack = onBack) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            if (accounts.isEmpty()) {
-                EmptyState(
-                    icon = Icons.Default.AccountCircle,
-                    title = "Нет аккаунтов",
-                    text = "Добавьте CalDAV-аккаунт для синхронизации календарей",
-                    actionLabel = "Добавить аккаунт",
-                    onAction = onAddAccount
-                )
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    items(accounts, key = { it.id }) { account ->
-                        AccountCard(
-                            account = account,
-                            onOpenCalendars = { onOpenCalendars(account.id) },
-                            onSync = { vm.syncNow(account.id) },
-                            onEdit = { onOpenCalendars(account.id) },
-                            onDelete = { pendingDelete = account }
-                        )
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                if (accounts.isEmpty()) {
+                    EmptyState(
+                        icon = Icons.Default.AccountCircle,
+                        title = "Нет аккаунтов",
+                        text = "Добавьте CalDAV-аккаунт для синхронизации календарей",
+                        actionLabel = "Добавить аккаунт",
+                        onAction = onAddAccount
+                    )
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        items(accounts, key = { it.id }) { account ->
+                            AccountCard(
+                                account = account,
+                                onOpenCalendars = { onOpenCalendars(account.id) },
+                                onSync = { vm.syncNow(account.id) },
+                                onEdit = { onOpenCalendars(account.id) },
+                                onDelete = { pendingDelete = account }
+                            )
+                        }
                     }
                 }
             }
