@@ -4,8 +4,8 @@ Daemon will be stopped at the end of the build
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
 > Task :app:checkKotlinGradlePluginConfigurationErrors
-> Task :app:generateDebugResValues FROM-CACHE
 > Task :app:checkDebugAarMetadata
+> Task :app:generateDebugResValues FROM-CACHE
 > Task :app:mapDebugSourceSetPaths
 > Task :app:generateDebugResources FROM-CACHE
 > Task :app:mergeDebugResources FROM-CACHE
@@ -36,20 +36,7 @@ Daemon will be stopped at the end of the build
 > Task :app:writeDebugSigningConfigVersions
 > Task :app:kaptGenerateStubsDebugKotlin
 > Task :app:kaptDebugKotlin
-
 > Task :app:compileDebugKotlin
-w: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/com/example/caldavcalendar/caldav/CalDavParser.kt:132:13 Variable 'status' is assigned but never accessed
-w: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/com/example/caldavcalendar/caldav/CalDavParser.kt:142:33 The value 'parser.nextText().trim()' assigned to 'var status: String defined in com.example.caldavcalendar.caldav.CalDavParser.parseEvents' is never used
-w: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/com/example/caldavcalendar/caldav/CalDavParser.kt:154:29 The value '""' assigned to 'var status: String defined in com.example.caldavcalendar.caldav.CalDavParser.parseEvents' is never used
-w: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/com/example/caldavcalendar/caldav/CalDavParser.kt:283:24 Unsafe use of a nullable receiver of type Date?
-w: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/com/example/caldavcalendar/sync/CalDavSync.kt:141:9 Parameter 'accountId' is never used
-w: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/com/example/caldavcalendar/ui/CalendarScreen.kt:206:13 'Divider(Modifier = ..., Dp = ..., Color = ...): Unit' is deprecated. Renamed to HorizontalDivider
-w: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/com/example/caldavcalendar/ui/CalendarScreen.kt:344:9 'Divider(Modifier = ..., Dp = ..., Color = ...): Unit' is deprecated. Renamed to HorizontalDivider
-w: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/com/example/caldavcalendar/ui/Components.kt:49:40 'ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack
-w: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/com/example/caldavcalendar/ui/EventScreens.kt:119:17 'Divider(Modifier = ..., Dp = ..., Color = ...): Unit' is deprecated. Renamed to HorizontalDivider
-w: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/com/example/caldavcalendar/ui/EventScreens.kt:131:21 'Divider(Modifier = ..., Dp = ..., Color = ...): Unit' is deprecated. Renamed to HorizontalDivider
-w: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/com/example/caldavcalendar/ui/SettingsScreen.kt:74:13 'Divider(Modifier = ..., Dp = ..., Color = ...): Unit' is deprecated. Renamed to HorizontalDivider
-
 > Task :app:compileDebugJavaWithJavac
 > Task :app:dexBuilderDebug
 > Task :app:mergeDebugGlobalSynthetics FROM-CACHE
@@ -59,7 +46,7 @@ w: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/co
 > Task :app:packageDebug
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796462510512.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796463067489.json
 
-BUILD SUCCESSFUL in 40s
+BUILD SUCCESSFUL in 37s
 38 actionable tasks: 22 executed, 16 from cache
