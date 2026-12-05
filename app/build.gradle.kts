@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -8,7 +10,7 @@ plugins {
 // иначе — обычный локальный debug-ключ. Без этого обновление APK по сети невозможно:
 // одноразовые раннеры генерируют новый debug-ключ каждый запуск, и Android отвергает
 // обновление с другим сертификатом («конфликтует с другим пакетом»).
-val keystoreProps = java.util.Properties()
+val keystoreProps = Properties()
 val keystorePropsFile = rootProject.file("keystore.properties")
 if (keystorePropsFile.exists()) {
     keystorePropsFile.inputStream().use { keystoreProps.load(it) }
