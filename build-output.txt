@@ -14,21 +14,19 @@ Debuggable builds are no longer name minified and all code optimizations and obf
 > Task :app:mapDebugSourceSetPaths
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
-> Task :app:mergeDebugResources
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksDebug FROM-CACHE
 > Task :app:parseDebugLocalResources
 > Task :app:processDebugMainManifest
+> Task :app:mergeDebugResources
 > Task :app:processDebugManifest
 > Task :app:javaPreCompileDebug FROM-CACHE
 > Task :app:mergeDebugShaders
-> Task :app:processDebugManifestForPackage
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
 > Task :app:compressDebugAssets FROM-CACHE
 > Task :app:checkDebugDuplicateClasses
-> Task :app:processDebugResources
 > Task :app:mergeDebugArtProfile
 > Task :app:extractProguardFiles
 > Task :app:mergeDebugStartupProfile
@@ -36,24 +34,26 @@ Debuggable builds are no longer name minified and all code optimizations and obf
 > Task :app:mergeDebugJniLibFolders
 > Task :app:mergeDebugNativeLibs NO-SOURCE
 > Task :app:stripDebugDebugSymbols NO-SOURCE
+> Task :app:processDebugManifestForPackage
 > Task :app:validateSigningDebug
 > Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
-> Task :app:bundleDebugResources
-> Task :app:kaptGenerateStubsDebugKotlin
-> Task :app:kaptDebugKotlin
-> Task :app:compileDebugKotlin
-> Task :app:compileDebugJavaWithJavac
+> Task :app:processDebugResources
+> Task :app:kaptGenerateStubsDebugKotlin FROM-CACHE
+> Task :app:kaptDebugKotlin FROM-CACHE
+> Task :app:compileDebugKotlin FROM-CACHE
+> Task :app:compileDebugJavaWithJavac FROM-CACHE
+> Task :app:expandDebugArtProfileWildcards FROM-CACHE
 > Task :app:mergeDebugGeneratedProguardFiles
 > Task :app:processDebugJavaRes
-> Task :app:expandDebugArtProfileWildcards
+> Task :app:bundleDebugResources
 > Task :app:mergeDebugJavaResource
-> Task :app:minifyDebugWithR8
+> Task :app:minifyDebugWithR8 FROM-CACHE
 > Task :app:shrinkDebugRes
 > Task :app:packageDebug
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796477762259.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796478423793.json
 
-BUILD SUCCESSFUL in 1m 15s
-40 actionable tasks: 36 executed, 4 from cache
+BUILD SUCCESSFUL in 25s
+40 actionable tasks: 30 executed, 10 from cache
