@@ -4,6 +4,17 @@ plugins {
     id("org.jetbrains.kotlin.kapt")
 }
 
+// Стабильная подпись: если есть keystore.properties (его создаёт CI), используем его,
+// иначе — обычный локальный debug-ключ. Без этого обновление APK по сети невозможно:
+// одноразовые раннеры генерируют новый debug-ключ каждый запуск, и Android отвергает
+// обновление с другим сертификатом («конфликтует с другим пакетом»).
+val keystoreProps = java.util.Properties()
+val keystorePropsFile = rootProject.file("keystore.properties")
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.inputStream().use { keystoreProps.load(it) }
+}
+val hasStableKeystore = keystoreProps.getProperty("storeFile") != null
+
 android {
     namespace = "com.example.caldavcalendar"
     compileSdk = 34
@@ -13,15 +24,32 @@ android {
         minSdk = 24
         targetSdk = 34
         versionCode = (System.getenv("VERSION_CODE") ?: "2").toInt()
-        versionName = System.getenv("VERSION_NAME") ?: "1.1"
+        versionName = System.getenv("VERSION_NAME") ?: "1.2"
+    }
+
+    signingConfigs {
+        if (hasStableKeystore) {
+            create("caldav") {
+                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         debug {
+            if (hasStableKeystore) {
+                signingConfig = signingConfigs.getByName("caldav")
+            }
             applicationIdSuffix = ".debug"
             isMinifyEnabled = false
         }
         release {
+            if (hasStableKeystore) {
+                signingConfig = signingConfigs.getByName("caldav")
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

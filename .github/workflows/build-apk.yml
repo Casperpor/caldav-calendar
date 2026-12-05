@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VERSION_CODE: ${{ github.run_number }}
-      VERSION_NAME: '1.1'
+      VERSION_NAME: '1.2'
     permissions:
       contents: write
     steps:
@@ -46,6 +46,68 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+
+      - name: Стабильный ключ подписи
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const { execSync } = require('child_process');
+            const { owner, repo } = context.repo;
+            const KEY_PATH = 'ci/debug.keystore.b64';
+            const KEY_BRANCH = 'ci-secrets';
+
+            fs.mkdirSync('ci', { recursive: true });
+
+            let stored = null;
+            try {
+              const { data } = await github.rest.repos.getContent({
+                owner, repo, path: KEY_PATH, ref: KEY_BRANCH
+              });
+              stored = { content: data.content, sha: data.sha };
+            } catch (e) {
+              core.info('ключ не найден в ветке ' + KEY_BRANCH);
+            }
+
+            if (stored) {
+              fs.writeFileSync('ci/debug.keystore', Buffer.from(stored.content, 'base64'));
+              core.info('ключ подписи восстановлен из ci-secrets');
+            } else {
+              execSync(
+                'keytool -genkeypair -v -keystore ci/debug.keystore ' +
+                '-storepass android -keypass android -alias caldav ' +
+                '-keyalg RSA -keysize 2048 -validity 10000 ' +
+                '-dname "CN=CalDAV Calendar, OU=Dev, O=Personal, C=RU"',
+                { stdio: 'inherit' }
+              );
+              const b64 = fs.readFileSync('ci/debug.keystore').toString('base64');
+              try {
+                await github.rest.git.createRef({
+                  owner, repo, ref: 'refs/heads/' + KEY_BRANCH, sha: context.sha
+                });
+              } catch (e) {}
+              let sha;
+              try {
+                const { data } = await github.rest.repos.getContent({
+                  owner, repo, path: KEY_PATH, ref: KEY_BRANCH
+                });
+                sha = data.sha;
+              } catch (e) {}
+              await github.rest.repos.createOrUpdateFileContents({
+                owner, repo, path: KEY_PATH, branch: KEY_BRANCH,
+                message: 'ci: стабильный debug-ключ подписи',
+                content: b64, sha
+              });
+              core.info('ключ подписи создан и сохранён в ci-secrets');
+            }
+
+            fs.writeFileSync(
+              'keystore.properties',
+              'storeFile=ci/debug.keystore\n' +
+              'storePassword=android\n' +
+              'keyAlias=caldav\n' +
+              'keyPassword=android\n'
+            );
 
       - name: assembleDebug
         id: build
