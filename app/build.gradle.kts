@@ -25,8 +25,8 @@ android {
         applicationId = "com.example.caldavcalendar"
         minSdk = 24
         targetSdk = 34
-        versionCode = (System.getenv("VERSION_CODE") ?: "2").toInt()
-        versionName = System.getenv("VERSION_NAME") ?: "1.4.1"
+        versionCode = (System.getenv("VERSION_CODE") ?: "14").toInt()
+        versionName = System.getenv("VERSION_NAME") ?: "1.5"
     }
 
     signingConfigs {
@@ -42,10 +42,12 @@ android {
 
     buildTypes {
         debug {
+            // Без applicationIdSuffix: пакет всегда com.example.caldavcalendar.
+            // Раньше debug-сборка имела суффикс ".debug", и на MIUI/HyperOS
+            // установка/обновление такого пакета вела себя непредсказуемо.
             if (hasStableKeystore) {
                 signingConfig = signingConfigs.getByName("caldav")
             }
-            applicationIdSuffix = ".debug"
             isMinifyEnabled = false
         }
         release {
