@@ -26,9 +26,9 @@ Debuggable builds are no longer name minified and all code optimizations and obf
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
 > Task :app:compressDebugAssets FROM-CACHE
+> Task :app:processDebugManifestForPackage
 > Task :app:checkDebugDuplicateClasses
 > Task :app:mergeDebugArtProfile
-> Task :app:processDebugManifestForPackage
 > Task :app:extractProguardFiles
 > Task :app:mergeDebugStartupProfile
 > Task :app:processApplicationManifestDebugForBundle
@@ -47,7 +47,7 @@ Debuggable builds are no longer name minified and all code optimizations and obf
 e: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/com/example/caldavcalendar/ui/DiagnosticsScreen.kt:81:9 This material API is experimental and is likely to change or to be removed in the future.
 e: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/com/example/caldavcalendar/ui/DiagnosticsScreen.kt:84:22 This material API is experimental and is likely to change or to be removed in the future.
 e: file:///home/runner/work/caldav-calendar/caldav-calendar/app/src/main/java/com/example/caldavcalendar/ui/DiagnosticsScreen.kt:84:40 This material API is experimental and is likely to change or to be removed in the future.
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796484544508.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796484546653.json
 
 FAILURE: Build failed with an exception.
 
@@ -261,5 +261,5 @@ Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilat
 	... 2 more
 
 
-BUILD FAILED in 34s
+BUILD FAILED in 43s
 31 actionable tasks: 23 executed, 8 from cache
