@@ -1,0 +1,15 @@
+{
+  "name": "caldav-calendar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android CalDAV calendar client (Kotlin + Jetpack Compose)",
+  "keywords": [
+    "android",
+    "caldav",
+    "calendar",
+    "kotlin",
+    "compose",
+    "webdav",
+    "icalendar"
+  ]
+}

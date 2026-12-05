@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CalDAV Calendar - App Screenshots</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Roboto, -apple-system, sans-serif;
+            background: #f5f5f5;
+            color: #212121;
+            line-height: 1.5;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+        h1 { font-size: 32px; font-weight: 700; margin-bottom: 8px; color: #1976D2; }
+        .subtitle { color: #757575; margin-bottom: 32px; font-size: 16px; }
+        
+        .screen-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 24px;
+        }
+        
+        .screen-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.06);
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .screen-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.08);
+        }
+        
+        .phone-frame {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 390 / 844;
+            background: #1a1a1a;
+            border-radius: 28px;
+            padding: 8px;
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1);
+        }
+        .phone-frame::before {
+            content: '';
+            position: absolute;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 6px;
+            background: #333;
+            border-radius: 3px;
+            z-index: 10;
+        }
+        .phone-frame::after {
+            content: '';
+            position: absolute;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 134px;
+            height: 5px;
+            background: #333;
+            border-radius: 2.5px;
+            z-index: 10;
+        }
+        
+        .screen-content {
+            width: 100%;
+            height: 100%;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .screen-title {
+            padding: 16px 20px 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #757575;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        /* Calendar Month View */
+        .cal-month {
+            padding: 8px;
+            flex: 1;
+            overflow-y: auto;
+        }
+        .cal-header {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            padding: 8px 4px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #9e9e9e;
+            text-align: center;
+            text-transform: uppercase;
+        }
+        .cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-day {
+            aspect-ratio: 1;
+            min-height: 60px;
+            border-radius: 8px;
+            padding: 6px 4px;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .cal-day:hover { background: #f5f5f5; }
+        .cal-day.today { background: #e3f2fd; }
+        .cal-day.selected { background: #bbdefb; }
+        .cal-day.other-month { color: #e0e0e0; }
+        .cal-day-number {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .cal-day.today .cal-day-number { color: #1976d2; font-weight: 700; }
+        .cal-day.selected .cal-day-number { color: #1565c0; font-weight: 700; }
+        .cal-event {
+            height: 14px;
+            border-radius: 3px;
+            margin-top: 2px;
+            font-size: 8px;
+            padding: 0 3px;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            color: white;
+            line-height: 1.2;
+        }
+        .cal-event-more {
+            font-size: 8px;
+            color: #9e9e9e;
+            text-align: center;
+            margin-top: 2px;
+        }
+        
+        /* Top App Bar */
+        .top-bar {
+            height: 56px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            border-bottom: 1px solid #eee;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+        .top-bar-title { font-size: 18px; font-weight: 600; color: #212121; }
+        .top-bar-actions { display: flex; gap: 8px; }
+        .icon-btn {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            background: transparent;
+            color: #212121;
+        }
+        .icon-btn:hover { background: #f5f5f5; }
+        
+        /* FAB */
+        .fab {
+            position: fixed;
+            bottom: 100px;
+            right: 24px;
+            width: 56px; height: 56px;
+            border-radius: 28px;
+            background: #1976d2;
+            color: white;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 12px rgba(25,118,210,0.4);
+            z-index: 5;
+        }
+        
+        /* Accounts Screen */
+        .account-list { padding: 16px; flex: 1; overflow-y: auto; }
+        .account-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid #eee;
+        }
+        .account-header {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            margin-bottom: 8px;
+        }
+        .account-name { font-size: 16px; font-weight: 600; color: #212121; }
+        .account-url { font-size: 12px; color: #9e9e9e; margin-top: 2px; }
+        .account-sync-info { font-size: 12px; color: #9e9e9e; margin-top: 4px; }
+        .account-status {
+            display: flex; align-items: center; gap: 8px;
+            margin-top: 12px; padding-top: 12px; border-top: 1px solid #eee;
+        }
+        .status-badge {
+            padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600;
+        }
+        .status-ok { background: #e8f5e9; color: #2e7d32; }
+        .status-error { background: #fbe9e7; color: #c62828; }
+        .status-partial { background: #fff3e0; color: #ef6c00; }
+        
+        /* Empty State */
+        .empty-state {
+            display: flex; flex-direction: column; align-items: center;
+            padding: 48px 24px; text-align: center; flex: 1;
+        }
+        .empty-icon { font-size: 64px; color: #bdbdbd; margin-bottom: 16px; }
+        .empty-title { font-size: 18px; font-weight: 600; color: #424242; margin-bottom: 8px; }
+        .empty-text { font-size: 14px; color: #9e9e9e; margin-bottom: 24px; }
+        .btn-primary {
+            background: #1976d2; color: white;
+            padding: 12px 24px; border-radius: 8px;
+            font-size: 14px; font-weight: 600;
+            border: none; cursor: pointer;
+        }
+        .btn-primary:hover { background: #1565c0; }
+        
+        /* Account Setup */
+        .setup-form { padding: 24px 16px; flex: 1; overflow-y: auto; }
+        .form-field { margin-bottom: 20px; }
+        .form-label {
+            display: block; font-size: 12px; font-weight: 500; color: #757575;
+            margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.3px;
+        }
+        .form-input {
+            width: 100%; padding: 12px 16px;
+            border: 1px solid #e0e0e0; border-radius: 8px;
+            font-size: 16px; color: #212121;
+            background: white;
+        }
+        .form-input:focus { outline: none; border-color: #1976d2; box-shadow: 0 0 0 3px rgba(25,118,210,0.15); }
+        .form-input::placeholder { color: #bdbdbd; }
+        .btn-full { width: 100%; margin-top: 8px; }
+        
+        /* Event Detail */
+        .event-detail { padding: 16px; flex: 1; overflow-y: auto; }
+        .event-color-bar {
+            height: 6px; border-radius: 8px 8px 0 0; margin: -16px -16px 16px;
+        }
+        .event-title { font-size: 22px; font-weight: 700; margin-bottom: 16px; }
+        .event-meta { display: flex; flex-direction: column; gap: 12px; }
+        .meta-row { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+        .meta-icon { width: 20px; height: 20px; color: #757575; flex-shrink: 0; }
+        .meta-text { color: #424242; }
+        .meta-text-muted { color: #9e9e9e; }
+        .divider { height: 1px; background: #eee; margin: 16px -16px; }
+        .event-section-title { font-size: 14px; font-weight: 600; color: #424242; margin: 16px 0 8px; }
+        .event-description { font-size: 14px; color: #424242; line-height: 1.6; white-space: pre-wrap; }
+        
+        /* Color swatches */
+        .color-picker { display: flex; gap: 8px; flex-wrap: wrap; }
+        .color-swatch {
+            width: 36px; height: 36px; border-radius: 50%;
+            border: 3px solid transparent; cursor: pointer;
+            transition: transform 0.15s, border-color 0.15s;
+        }
+        .color-swatch:hover { transform: scale(1.1); }
+        .color-swatch.selected { border-color: #1976d2; }
+        
+        /* Settings */
+        .settings-section { margin-bottom: 16px; }
+        .settings-card { background: white; border-radius: 12px; overflow: hidden; }
+        .settings-header { padding: 16px; font-size: 16px; font-weight: 600; color: #424242; border-bottom: 1px solid #eee; }
+        .setting-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px; border-bottom: 1px solid #f0f0f0;
+        }
+        .setting-row:last-child { border-bottom: none; }
+        .setting-info { display: flex; align-items: center; gap: 12px; }
+        .setting-icon { width: 24px; height: 24px; color: #9e9e9e; }
+        .setting-title { font-size: 15px; color: #212121; }
+        .setting-subtitle { font-size: 12px; color: #9e9e9e; margin-top: 2px; display: block; }
+        .switch {
+            width: 44px; height: 24px; border-radius: 12px;
+            background: #e0e0e0; position: relative; cursor: pointer;
+            transition: background 0.2s;
+        }
+        .switch.on { background: #1976d2; }
+        .switch::after {
+            content: ''; position: absolute; top: 2px; left: 2px;
+            width: 20px; height: 20px; border-radius: 50%;
+            background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            transition: left 0.2s;
+        }
+        .switch.on::after { left: 22px; }
+        
+        /* Week/Day/Agenda placeholder */
+        .view-placeholder {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            height: 100%; padding: 24px; text-align: center; color: #9e9e9e;
+        }
+        .view-placeholder svg { width: 64px; height: 64px; margin-bottom: 16px; opacity: 0.5; }
+        
+        /* Status bar */
+        .status-bar {
+            height: 24px; display: flex; justify-content: space-between; align-items: center;
+            padding: 0 16px; font-size: 12px; font-weight: 500; color: #212121;
+            background: white;
+        }
+        
+        .legend {
+            display: flex; flex-wrap: wrap; gap: 16px; margin-top: 32px; padding: 20px;
+            background: white; border-radius: 12px;
+        }
+        .legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #424242; }
+        .legend-color { width: 16px; height: 16px; border-radius: 4px; }
+        
+        /* Calendar Visibility Screen - NEW */
+        .calendar-visibility { flex: 1; overflow-y: auto; }
+        .calendar-visibility-header {
+            padding: 16px;
+            border-bottom: 1px solid #eee;
+            background: #fafafa;
+        }
+        .calendar-visibility-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+        .calendar-visibility-subtitle { font-size: 13px; color: #757575; }
+        
+        .account-section { margin-bottom: 24px; }
+        .account-section-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 16px 8px;
+        }
+        .account-section-title { font-size: 15px; font-weight: 600; color: #424242; }
+        .account-section-url { font-size: 12px; color: #9e9e9e; margin-top: 2px; }
+        .select-all-btn {
+            font-size: 13px; color: #1976d2; background: none; border: none; cursor: pointer;
+        }
+        .select-all-btn:hover { text-decoration: underline; }
+        
+        .calendar-list { list-style: none; }
+        .calendar-item {
+            display: flex; align-items: center; padding: 14px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.15s;
+        }
+        .calendar-item:hover { background: #fafafa; }
+        .calendar-item:last-child { border-bottom: none; }
+        
+        .calendar-checkbox {
+            width: 24px; height: 24px; border-radius: 6px;
+            border: 2px solid #bdbdbd;
+            margin-right: 16px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .calendar-checkbox.checked {
+            background: #1976d2;
+            border-color: #1976d2;
+        }
+        .calendar-checkbox.checked::after {
+            content: ''; width: 6px; height: 10px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg) translateY(-1px);
+        }
+        .calendar-checkbox.indeterminate {
+            background: #1976d2;
+            border-color: #1976d2;
+        }
+        .calendar-checkbox.indeterminate::after {
+            content: ''; width: 12px; height: 2px;
+            background: white;
+        }
+        
+        .calendar-color-dot {
+            width: 12px; height: 12px; border-radius: 50%;
+            margin-right: 12px; flex-shrink: 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        
+        .calendar-info { flex: 1; min-width: 0; }
+        .calendar-name { font-size: 15px; font-weight: 500; color: #212121; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .calendar-meta { font-size: 12px; color: #9e9e9e; margin-top: 2px; display: flex; gap: 12px; }
+        
+        .calendar-sync-status {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 11px; padding: 2px 8px; border-radius: 10px;
+        }
+        .calendar-sync-status.ok { background: #e8f5e9; color: #2e7d32; }
+        .calendar-sync-status.warning { background: #fff3e0; color: #ef6c00; }
+        .calendar-sync-status.error { background: #fbe9e7; color: #c62828; }
+        
+        .calendar-actions { display: flex; gap: 8px; }
+        .icon-btn-sm {
+            width: 36px; height: 36px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            background: transparent; color: #757575; cursor: pointer;
+        }
+        .icon-btn-sm:hover { background: #f0f0f0; color: #212121; }
+        
+        .fab {
+            position: fixed;
+            bottom: 100px;
+            right: 24px;
+            width: 56px; height: 56px;
+            border-radius: 28px;
+            background: #1976d2;
+            color: white;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 12px rgba(25,118,210,0.4);
+            z-index: 5;
+        }
+        
+        @media (max-width: 768px) {
+            .container { padding: 16px; }
+            h1 { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>CalDAV Calendar</h1>
+        <p class="subtitle">Android-приложение для работы с CalDAV-календарями — все экраны приложения</p>
+        
+        <div class="screen-grid">
+            <!-- 1. Calendar Month View -->
+            <div class="screen-card">
+                <div class="screen-title">Календарь — Месяц</div>
+                <div class="phone-frame">
+                    <div class="screen-content">
+                        <div class="status-bar">
+                            <span>9:41</span>
+                            <span>📶 🔋</span>
+                        </div>
+                        <div class="top-bar">
+                            <span class="top-bar-title">CalDAV Calendar</span>
+                            <div class="top-bar-actions">
+                                <button class="icon-btn" aria-label="Menu">☰</button>
+                                <button class="icon-btn" aria-label="Today">📅</button>
+                                <button class="icon-btn" aria-label="Settings">⚙</button>
+                            </div>
+                        </div>
+                        <div class="cal-month">
+                            <div class="cal-header">
+                                <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+                            </div>
+                            <div class="cal-grid" id="monthGrid"></div>
+                        </div>
+                        <button class="fab" aria-label="Create event">+</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 2. Calendar Day View -->
+            <div class="screen-card">
+                <div class="screen-title">Календарь — День</div>
+                <div class="phone-frame">
+                    <div class="screen-content">
+                        <div class="status-bar">
+                            <span>9:41</span>
+                            <span>📶 🔋</span>
+                        </div>
+                        <div class="top-bar">
+                            <span class="top-bar-title">CalDAV Calendar</span>
+                            <div class="top-bar-actions">
+                                <button class="icon-btn">☰</button>
+                                <button class="icon-btn">📅</button>
+                                <button class="icon-btn">⚙</button>
+                            </div>
+                        </div>
+                        <div class="event-detail" style="flex:1; overflow-y:auto;">
+                            <div style="font-size:20px; font-weight:700; margin-bottom:8px;">Среда, 13 декабря 2023</div>
+                            <div class="divider"></div>
+                            <div class="event-item" style="display:flex; align-items:flex-start; gap:12px; padding:12px; background:#e3f2fd; border-radius:8px; margin-bottom:8px; border-left:4px solid #1976d2;">
+                                <div style="width:6px; height:6px; border-radius:50%; background:#1976d2; margin-top:6px;"></div>
+                                <div style="flex:1;">
+                                    <div style="font-weight:600; margin-bottom:4px;">Совещание по проекту</div>
+                                    <div style="font-size:13px; color:#757575;">10:00 – 11:30</div>
+                                    <div style="font-size:12px; color:#9e9e9e; margin-top:2px;">Конференц-зал А</div>
+                                </div>
+                            </div>
+                            <div class="event-item" style="display:flex; align-items:flex-start; gap:12px; padding:12px; background:#e8f5e9; border-radius:8px; margin-bottom:8px; border-left:4px solid #4caf50;">
+                                <div style="width:6px; height:6px; border-radius:50%; background:#4caf50; margin-top:6px;"></div>
+                                <div style="flex:1;">
+                                    <div style="font-weight:600; margin-bottom:4px;">Обед с командой</div>
+                                    <div style="font-size:13px; color:#757575;">13:00 – 14:00</div>
+                                </div>
+                            </div>
+                            <div class="event-item" style="display:flex; align-items:flex-start; gap:12px; padding:12px; background:#fff3e0; border-radius:8px; border-left:4px solid #ff9800;">
+                                <div style="width:6px; height:6px; border-radius:50%; background:#ff9800; margin-top:6px;"></div>
+                                <div style="flex:1;">
+                                    <div style="font-weight:600; margin-bottom:4px;">Code Review</div>
+                                    <div style="font-size:13px; color:#757575;">15:30 – 16:30</div>
+                                    <div style="font-size:12px; color:#9e9e9e; margin-top:2px;">Online (Meet)</div>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="fab">+</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 3. Calendar Week View -->
+            <div class="screen-card">
+                <div class="screen-title">Календарь — Неделя</div>
+                <div class="phone-frame">
+                    <div class="screen-content">
+                        <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+                        <div class="top-bar">
+                            <span class="top-bar-title">CalDAV Calendar</span>
+                            <div class="top-bar-actions"><button class="icon-btn">☰</button><button class="icon-btn">📅</button><button class="icon-btn">⚙</button></div>
+                        </div>
+                        <div class="view-placeholder">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                <line x1="16" y1="2" x2="16" y2="22"/>
+                                <line x1="8" y1="2" x2="8" y2="22"/>
+                                <line x1="3" y1="10" x2="21" y2="10"/>
+                            </svg>
+                            <p style="font-size:16px; font-weight:500;">Недельный вид</p>
+                            <p style="font-size:13px;">7 колонок × временные слоты</p>
+                            <p style="font-size:12px; margin-top:8px;">Drag & drop событий, ресайз по краям</p>
+                        </div>
+                        <button class="fab">+</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 4. Agenda View -->
+            <div class="screen-card">
+                <div class="screen-title">Календарь — Список (Agenda)</div>
+                <div class="phone-frame">
+                    <div class="screen-content">
+                        <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+                        <div class="top-bar">
+                            <span class="top-bar-title">CalDAV Calendar</span>
+                            <div class="top-bar-actions"><button class="icon-btn">☰</button><button class="icon-btn">📅</button><button class="icon-btn">⚙</button></div>
+                        </div>
+                        <div class="view-placeholder">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                            </svg>
+                            <p style="font-size:16px; font-weight:500;">Список событий</p>
+                            <p style="font-size:13px;">Хронологический список всех событий</p>
+                            <p style="font-size:12px; margin-top:8px;">Группировка по дням, быстрый поиск</p>
+                        </div>
+                        <button class="fab">+</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 5. Accounts Screen -->
+            <div class="screen-card">
+                <div class="screen-title">Аккаунты</div>
+                <div class="phone-frame">
+                    <div class="screen-content">
+                        <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+                        <div class="top-bar">
+                            <span class="top-bar-title">CalDAV Calendar</span>
+                            <div class="top-bar-actions"><button class="icon-btn">←</button><button class="icon-btn">+</button></div>
+                        </div>
+                        <div class="account-list">
+                            <div class="account-card">
+                                <div class="account-header">
+                                    <div>
+                                        <div class="account-name">Рабочий (Nextcloud)</div>
+                                        <div class="account-url">https://cloud.company.com/</div>
+                                        <div class="account-sync-info">Синхронизация: Вкл (15 мин) · Последняя: 13.12 09:30</div>
+                                    </div>
+                                </div>
+                                <div class="account-status">
+                                    <span class="status-badge status-ok">OK</span>
+                                    <span style="font-size:12px; color:#9e9e9e; margin-left:auto;">2 календаря</span>
+                                </div>
+                            </div>
+                            <div class="account-card">
+                                <div class="account-header">
+                                    <div>
+                                        <div class="account-name">Личный (Baïkal)</div>
+                                        <div class="account-url">https://cal.example.com/</div>
+                                        <div class="account-sync-info">Синхронизация: Вкл (60 мин) · Последняя: 12.12 22:15</div>
+                                    </div>
+                                </div>
+                                <div class="account-status">
+                                    <span class="status-badge status-ok">OK</span>
+                                    <span style="font-size:12px; color:#9e9e9e; margin-left:auto;">1 календарь</span>
+                                </div>
+                            </div>
+                            <div class="account-card">
+                                <div class="account-header">
+                                    <div>
+                                        <div class="account-name">Google (CalDAV)</div>
+                                        <div class="account-url">https://caldav.googleapis.com/</div>
+                                        <div class="account-sync-info">Синхронизация: Выкл · Последняя: 10.12 14:20</div>
+                                    </div>
+                                </div>
+                                <div class="account-status">
+                                    <span class="status-badge status-error">ERROR</span>
+                                    <span style="font-size:12px; color:#c62828; margin-left:auto;">Auth failed</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 6. Accounts Empty State -->
+            <div class="screen-card">
+                <div class="screen-title">Аккаунты (пусто)</div>
+                <div class="phone-frame">
+                    <div class="screen-content">
+                        <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+                        <div class="top-bar">
+                            <span class="top-bar-title">CalDAV Calendar</span>
+                            <div class="top-bar-actions"><button class="icon-btn">←</button><button class="icon-btn">+</button></div>
+                        </div>
+                        <div class="empty-state">
+                            <div class="empty-icon">👤</div>
+                            <div class="empty-title">Нет настроенных аккаунтов</div>
+                            <div class="empty-text">Добавьте CalDAV-аккаунт для синхронизации календарей</div>
+                            <button class="btn-primary">Добавить аккаунт</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 7. Account Setup -->
+            <div class="screen-card">
+                <div class="screen-title">Настройка аккаунта</div>
+                <div class="phone-frame">
+                    <div class="screen-content">
+                        <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+                        <div class="top-bar">
+                            <span class="top-bar-title">Новый аккаунт</span>
+                            <div class="top-bar-actions"><button class="icon-btn">←</button></div>
+                        </div>
+                        <div class="setup-form">
+                            <div class="form-field">
+                                <label class="form-label">URL сервера</label>
+                                <input class="form-input" type="url" placeholder="https://caldav.example.com/" value="https://cloud.company.com/">
+                            </div>
+                            <div class="form-field">
+                                <label class="form-label">Имя пользователя</label>
+                                <input class="form-input" placeholder="username" value="john.doe">
+                            </div>
+                            <div class="form-field">
+                                <label class="form-label">Пароль</label>
+                                <input class="form-input" type="password" placeholder="••••••••" value="••••••••">
+                            </div>
+                            <div class="form-field">
+                                <label class="form-label">Отображаемое имя</label>
+                                <input class="form-input" placeholder="Мой календарь" value="Рабочий">
+                            </div>
+                            <div class="form-field">
+                                <label class="form-label">Путь к календарю</label>
+                                <input class="form-input" placeholder="/calendars/user/calendar/" value="/calendars/john.doe/calendar/">
+                            </div>
+                            <button class="btn-primary btn-full" style="margin-top:8px;">Проверить соединение</button>
+                            <div style="margin-top:12px; padding:12px; background:#e8f5e9; border-radius:8px; color:#2e7d32; font-size:13px;">ОК: Соединение установлено, найдено 3 календаря</div>
+                            <button class="btn-primary btn-full" style="margin-top:16px;">Сохранить</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 8. Calendar Visibility - NEW! -->
+            <div class="screen-card">
+                <div class="screen-title">Выбор календарей (галочки)</div>
+                <div class="phone-frame">
+                    <div class="screen-content">
+                        <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+                        <div class="top-bar">
+                            <span class="top-bar-title">Календари</span>
+                            <div class="top-bar-actions">
+                                <button class="icon-btn">←</button>
+                                <button class="icon-btn" aria-label="Done">✓</button>
+                            </div>
+                        </div>
+                        <div class="calendar-visibility-header">
+                            <div class="calendar-visibility-title">Отображаемые календари</div>
+                            <div class="calendar-visibility-subtitle">Снимите галочки, чтобы скрыть лишние</div>
+                        </div>
+                        <div class="calendar-visibility" style="padding:0;">
+                            <!-- Account 1: Nextcloud -->
+                            <div class="account-section">
+                                <div class="account-section-header">
+                                    <div>
+                                        <div class="account-section-title">Рабочий (Nextcloud)</div>
+                                        <div class="account-section-url">cloud.company.com — 5 календарей</div>
+                                    </div>
+                                    <button class="select-all-btn">Выбрать все</button>
+                                </div>
+                                <ul class="calendar-list">
+                                    <li class="calendar-item">
+                                        <div class="calendar-checkbox checked"></div>
+                                        <div class="calendar-color-dot" style="background:#1976d2;"></div>
+                                        <div class="calendar-info">
+                                            <div class="calendar-name">Рабочий</div>
+                                            <div class="calendar-meta">
+                                                <span class="calendar-sync-status ok">Синхронизирован 09:30</span>
+                                                <span>142 события</span>
+                                            </div>
+                                        </div>
+                                        <div class="calendar-actions">
+                                            <button class="icon-btn-sm" aria-label="Edit">✏</button>
+                                        </div>
+                                    </li>
+                                    <li class="calendar-item">
+                                        <div class="calendar-checkbox checked"></div>
+                                        <div class="calendar-color-dot" style="background:#4caf50;"></div>
+                                        <div class="calendar-info">
+                                            <div class="calendar-name">Команда разработки</div>
+                                            <div class="calendar-meta">
+                                                <span class="calendar-sync-status ok">Синхронизирован 09:30</span>
+                                                <span>87 событий</span>
+                                            </div>
+                                        </div>
+                                        <div class="calendar-actions">
+                                            <button class="icon-btn-sm">✏</button>
+                                        </div>
+                                    </li>
+                                    <li class="calendar-item">
+                                        <div class="calendar-checkbox"></div>
+                                        <div class="calendar-color-dot" style="background:#ff9800;"></div>
+                                        <div class="calendar-info">
+                                            <div class="calendar-name">Праздники РФ</div>
+                                            <div class="calendar-meta">
+                                                <span class="calendar-sync-status ok">Синхронизирован 09:30</span>
+                                                <span>Только чтение</span>
+                                            </div>
+                                        </div>
+                                        <div class="calendar-actions">
+                                            <button class="icon-btn-sm">✏</button>
+                                        </div>
+                                    </li>
+                                    <li class="calendar-item">
+                                        <div class="calendar-checkbox"></div>
+                                        <div class="calendar-color-dot" style="background:#9c27b0;"></div>
+                                        <div class="calendar-info">
+                                            <div class="calendar-name">Проект Alpha</div>
+                                            <div class="calendar-meta">
+                                                <span class="calendar-sync-status ok">Синхронизирован 09:30</span>
+                                                <span>23 события</span>
+                                            </div>
+                                        </div>
+                                        <div class="calendar-actions">
+                                            <button class="icon-btn-sm">✏</button>
+                                        </div>
+                                    </li>
+                                    <li class="calendar-item">
+                                        <div class="calendar-checkbox"></div>
+                                        <div class="calendar-color-dot" style="background:#e91e63;"></div>
+                                        <div class="calendar-info">
+                                            <div class="calendar-name">HR календарь</div>
+                                            <div class="calendar-meta">
+                                                <span class="calendar-sync-status warning">Ошибка синхронизации</span>
+                                                <span>Доступ запрещён</span>
+                                            </div>
+                                        </div>
+                                        <div class="calendar-actions">
+                                            <button class="icon-btn-sm">✏</button>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <!-- Account 2: Baïkal -->
+                            <div class="account-section">
+                                <div class="account-section-header">
+                                    <div>
+                                        <div class="account-section-title">Личный (Baïkal)</div>
+                                        <div class="account-section-url">cal.example.com — 2 календаря</div>
+                                    </div>
+                                    <button class="select-all-btn">Выбрать все</button>
+                                </div>
+                                <ul class="calendar-list">
+                                    <li class="calendar-item">
+                                        <div class="calendar-checkbox checked"></div>
+                                        <div class="calendar-color-dot" style="background:#009688;"></div>
+                                        <div class="calendar-info">
+                                            <div class="calendar-name">Личный</div>
+                                            <div class="calendar-meta">
+                                                <span class="calendar-sync-status ok">Синхронизирован 22:15</span>
+                                                <span>56 событий</span>
+                                            </div>
+                                        </div>
+                                        <div class="calendar-actions">
+                                            <button class="icon-btn-sm">✏</button>
+                                        </div>
+                                    </li>
+                                    <li class="calendar-item">
+                                        <div class="calendar-checkbox checked"></div>
+                                        <div class="calendar-color-dot" style="background:#3f51b5;"></div>
+                                        <div class="calendar-info">
+                                            <div class="calendar-name">Семейный</div>
+                                            <div class="calendar-meta">
+                                                <span class="calendar-sync-status ok">Синхронизирован 22:15</span>
+                                                <span>34 события</span>
+                                            </div>
+                                        </div>
+                                        <div class="calendar-actions">
+                                            <button class="icon-btn-sm">✏</button>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <!-- Account 3: Google -->
+                            <div class="account-section">
+                                <div class="account-section-header">
+                                    <div>
+                                        <div class="account-section-title">Google (CalDAV)</div>
+                                        <div class="account-section-url">caldav.googleapis.com — 3 календаря</div>
+                                    </div>
+                                    <button class="select-all-btn">Выбрать все</button>
+                                </div>
+                                <ul class="calendar-list">
+                                    <li class="calendar-item" style="opacity:0.6;">
+                                        <div class="calendar-checkbox"></div>
+                                        <div class="calendar-color-dot" style="background:#1976d2;"></div>
+                                        <div class="calendar-info">
+                                            <div class="calendar-name">Основной</div>
+                                            <div class="calendar-meta">
+                                                <span class="calendar-sync-status error">Ошибка авторизации</span>
+                                            </div>
+                                        </div>
+                                        <div class="calendar-actions">
+                                            <button class="icon-btn-sm">✏</button>
+                                        </div>
+                                    </li>
+                                    <li class="calendar-item" style="opacity:0.6;">
+                                        <div class="calendar-checkbox"></div>
+                                        <div class="calendar-color-dot" style="background:#4caf50;"></div>
+                                        <div class="calendar-info">
+                                            <div class="calendar-name">Рабочий (Google)</div>
+                                            <div class="calendar-meta">
+                                                <span class="calendar-sync-status error">Ошибка авторизации</span>
+                                            </div>
+                                        </div>
+                                        <div class="calendar-actions">
+                                            <button class="icon-btn-sm">✏</button>
+                                        </div>
+                                    </li>
+                                    <li class="calendar-item" style="opacity:0.6;">
+                                        <div class="calendar-checkbox"></div>
+                                        <div class="calendar-color-dot" style="background:#ff9800;"></div>
+                                        <div class="calendar-info">
+                                            <div class="calendar-name">Дни рождения</div>
+                                            <div class="calendar-meta">
+                                                <span class="calendar-sync-status error">Ошибка авторизации</span>
+                                                <span>Только чтение</span>
+                                            </div>
+                                        </div>
+                                        <div class="calendar-actions">
+                                            <button class="icon-btn-sm">✏</button>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 9. Event Detail -->
+            <div class="screen-card">
+                <div class="screen-title">Детали события</div>
+                <div class="phone-frame">
+                    <div class="screen-content">
+                        <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+                        <div class="top-bar">
+                            <span class="top-bar-title">Совещание по проекту</span>
+                            <div class="top-bar-actions"><button class="icon-btn">←</button><button class="icon-btn">✏</button><button class="icon-btn">🗑</button></div>
+                        </div>
+                        <div class="event-detail" style="flex:1; overflow-y:auto;">
+                            <div class="event-color-bar" style="background:#1976d2;"></div>
+                            <div class="event-title">Совещание по проекту Q4</div>
+                            <div class="event-meta">
+                                <div class="meta-row">
+                                    <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                    <span class="meta-text">13 декабря 2023, 10:00 – 11:30</span>
+                                </div>
+                                <div class="meta-row">
+                                    <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                    <span class="meta-text">Конференц-зал А, 3 этаж</span>
+                                </div>
+                            </div>
+                            <div class="divider"></div>
+                            <div class="event-section-title">Описание</div>
+                            <div class="event-description">Обсуждение итогов Q3 и планирование Q4. Принести отчеты по продажам.</div>
+                            <div class="divider"></div>
+                            <div class="event-section-title">Повторение</div>
+                            <div style="font-size:14px; color:#757575;">Еженедельно по средам (до 27.12.2023)</div>
+                            <div class="divider"></div>
+                            <div class="event-section-title">Напоминания</div>
+                            <div style="font-size:14px; color:#757575;">За 15 минут, за 1 час</div>
+                            <div class="divider"></div>
+                            <div style="font-size:13px; color:#9e9e9e;">Календарь: Рабочий · Статус: Подтверждено · Синхронизировано</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 10. Event Edit -->
+            <div class="screen-card">
+                <div class="screen-title">Создание / Редактирование события</div>
+                <div class="phone-frame">
+                    <div class="screen-content">
+                        <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+                        <div class="top-bar">
+                            <span class="top-bar-title">Новое событие</span>
+                            <div class="top-bar-actions"><button class="icon-btn">←</button></div>
+                        </div>
+                        <div class="setup-form" style="flex:1; overflow-y:auto;">
+                            <div class="form-field">
+                                <label class="form-label">Название</label>
+                                <input class="form-input" placeholder="Название события" value="Совещание по проекту">
+                            </div>
+                            <div class="form-field">
+                                <label class="form-label">Описание</label>
+                                <textarea class="form-input" style="min-height:80px; resize:none;" placeholder="Описание">Обсуждение итогов Q3</textarea>
+                            </div>
+                            <div class="form-field">
+                                <label class="form-label">Место</label>
+                                <input class="form-input" placeholder="Место" value="Конференц-зал А">
+                            </div>
+                            <div class="form-field">
+                                <label class="form-label" style="display:flex; align-items:center; justify-content:space-between;">
+                                    Весь день
+                                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:400; text-transform:none; font-size:14px;">
+                                        <input type="checkbox"> 
+                                        <span style="width:44px;height:24px;border-radius:12px;background:#1976d2;position:relative;">
+                                            <span style="position:absolute;top:2px;left:22px;width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 1px 3px rgba(0,0,0,0.2);"></span>
+                                        </span>
+                                    </label>
+                                </label>
+                            </div>
+                            <div class="form-field">
+                                <label class="form-label">Начало</label>
+                                <div class="form-input" style="display:flex; align-items:center; justify-content:space-between; background:#fafafa; cursor:pointer;">
+                                    <span>13 дек 2023, 10:00</span>
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                                </div>
+                            </div>
+                            <div class="form-field">
+                                <label class="form-label">Конец</label>
+                                <div class="form-input" style="display:flex; align-items:center; justify-content:space-between; background:#fafafa; cursor:pointer;">
+                                    <span>13 дек 2023, 11:30</span>
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                                </div>
+                            </div>
+                            <div class="form-field">
+                                <label class="form-label">Календарь</label>
+                                <div class="form-input" style="display:flex; align-items:center; justify-content:space-between; background:#fafafa; cursor:pointer;">
+                                    <span>
+                                        <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#1976d2;margin-right:8px;"></span>
+                                        Рабочий (Nextcloud)
+                                    </span>
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                                </div>
+                            </div>
+                            <div class="form-field">
+                                <label class="form-label">Цвет</label>
+                                <div class="color-picker">
+                                    <div class="color-swatch selected" style="background:#1976d2;" title="Blue"></div>
+                                    <div class="color-swatch" style="background:#4caf50;" title="Green"></div>
+                                    <div class="color-swatch" style="background:#f44336;" title="Red"></div>
+                                    <div class="color-swatch" style="background:#ff9800;" title="Orange"></div>
+                                    <div class="color-swatch" style="background:#9c27b0;" title="Purple"></div>
+                                    <div class="color-swatch" style="background:#009688;" title="Teal"></div>
+                                    <div class="color-swatch" style="background:#e91e63;" title="Pink"></div>
+                                    <div class="color-swatch" style="background:#3f51b5;" title="Indigo"></div>
+                                </div>
+                            </div>
+                            <button class="btn-primary btn-full" style="margin-top:8px;">Сохранить</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 11. Settings -->
+            <div class="screen-card">
+                <div class="screen-title">Настройки</div>
+                <div class="phone-frame">
+                    <div class="screen-content">
+                        <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+                        <div class="top-bar">
+                            <span class="top-bar-title">Настройки</span>
+                            <div class="top-bar-actions"><button class="icon-btn">←</button></div>
+                        </div>
+                        <div style="flex:1; overflow-y:auto; padding:16px;">
+                            <div class="settings-section">
+                                <div class="settings-card">
+                                    <div class="settings-header">Общие</div>
+                                    <div class="setting-row">
+                                        <div class="setting-info">
+                                            <svg class="setting-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                                            <div><span class="setting-title">Тема</span><span class="setting-subtitle">Системная (тёмная/светлая)</span></div>
+                                        </div>
+                                        <span style="color:#9e9e9e;">›</span>
+                                    </div>
+                                    <div class="setting-row">
+                                        <div class="setting-info">
+                                            <svg class="setting-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8l7 7 7-7"/><path d="M5 16l7-7 7 7"/></svg>
+                                            <div><span class="setting-title">Первый день недели</span><span class="setting-subtitle">Понедельник</span></div>
+                                        </div>
+                                        <span style="color:#9e9e9e;">›</span>
+                                    </div>
+                                    <div class="setting-row">
+                                        <div class="setting-info">
+                                            <svg class="setting-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+                                            <div><span class="setting-title">Язык</span><span class="setting-subtitle">Русский (системный)</span></div>
+                                        </div>
+                                        <span style="color:#9e9e9e;">›</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="settings-section">
+                                <div class="settings-card">
+                                    <div class="settings-header">Синхронизация</div>
+                                    <div class="setting-row">
+                                        <div class="setting-info">
+                                            <svg class="setting-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+                                            <div><span class="setting-title">Автосинхронизация</span><span class="setting-subtitle">Синхронизировать в фоне</span></div>
+                                        </div>
+                                        <div class="switch on"></div>
+                                    </div>
+                                    <div class="setting-row">
+                                        <div class="setting-info">
+                                            <svg class="setting-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0114.08 0"/><path d="M1.42 9a16 16 0 0121.16 0"/><path d="M12 22.55a11 11 0 01-14.08 0"/></svg>
+                                            <div><span class="setting-title">Только по Wi-Fi</span><span class="setting-subtitle">Не использовать мобильные данные</span></div>
+                                        </div>
+                                        <div class="switch"></div>
+                                    </div>
+                                    <div class="setting-row">
+                                        <div class="setting-info">
+                                            <svg class="setting-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                            <div><span class="setting-title">Интервал синхронизации</span><span class="setting-subtitle">Каждые 15 минут</span></div>
+                                        </div>
+                                        <span style="color:#9e9e9e;">›</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="settings-section">
+                                <div class="settings-card">
+                                    <div class="settings-header">О приложении</div>
+                                    <div class="setting-row">
+                                        <div class="setting-info">
+                                            <svg class="setting-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                                            <div><span class="setting-title">Версия</span><span class="setting-subtitle">1.0.0</span></div>
+                                        </div>
+                                    </div>
+                                    <div class="setting-row">
+                                        <div class="setting-info">
+                                            <svg class="setting-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+                                            <div><span class="setting-title">Протокол</span><span class="setting-subtitle">CalDAV (RFC 4791) / WebDAV (RFC 4918)</span></div>
+                                        </div>
+                                    </div>
+                                    <div class="setting-row">
+                                        <div class="setting-info">
+                                            <svg class="setting-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+                                            <div><span class="setting-title">Поддерживаемые серверы</span><span class="setting-subtitle">Nextcloud, ownCloud, Baïkal, Radicale, Apple, Google, Exchange…</span></div>
+                                        </div>
+                                    </div>
+                                    <div class="setting-row">
+                                        <div class="setting-info">
+                                            <svg class="setting-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                                            <div><span class="setting-title">Лицензия</span><span class="setting-subtitle">Open Source</span></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="legend">
+            <div class="legend-item"><div class="legend-color" style="background:#1976d2;"></div> Рабочий календарь</div>
+            <div class="legend-item"><div class="legend-color" style="background:#4caf50;"></div> Личный календарь</div>
+            <div class="legend-item"><div class="legend-color" style="background:#f44336;"></div> Семейный календарь</div>
+            <div class="legend-item"><div class="legend-color" style="background:#ff9800;"></div> Праздники</div>
+            <div class="legend-item"><div class="legend-color" style="background:#9c27b0;"></div> Проектный календарь</div>
+            <div class="legend-item"><div class="legend-color" style="background:#009688;"></div> Команда</div>
+        </div>
+    </div>
+
+    <script>
+        // Generate month calendar for current month
+        function generateMonthGrid() {
+            const grid = document.getElementById('monthGrid');
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = today.getMonth(); // 0-11
+            
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            const startDayOfWeek = (firstDay.getDay() + 6) % 7; // Monday = 0
+            
+            const events = [
+                { day: 13, color: '#1976d2', title: 'Совещание' },
+                { day: 13, color: '#4caf50', title: 'Обед' },
+                { day: 15, color: '#f44336', title: 'Дедлайн' },
+                { day: 20, color: '#ff9800', title: 'Праздник' },
+                { day: 22, color: '#9c27b0', title: 'Митап' },
+                { day: 25, color: '#e91e63', title: 'Релиз' },
+            ];
+            
+            // Previous month days
+            const prevMonthLastDay = new Date(year, month, 0).getDate();
+            for (let i = startDayOfWeek - 1; i >= 0; i--) {
+                const day = prevMonthLastDay - i;
+                grid.appendChild(createDayElement(day, true, []));
+            }
+            
+            // Current month days
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayEvents = events.filter(e => e.day === day);
+                const isToday = day === today.getDate();
+                grid.appendChild(createDayElement(day, false, dayEvents, isToday));
+            }
+            
+            // Next month days to fill grid (6 weeks = 42 cells)
+            const totalCells = startDayOfWeek + daysInMonth;
+            const nextMonthDays = Math.ceil(totalCells / 7) * 7 - totalCells;
+            for (let day = 1; day <= nextMonthDays; day++) {
+                grid.appendChild(createDayElement(day, true, []));
+            }
+        }
+        
+        function createDayElement(day, otherMonth, events, isToday = false) {
+            const div = document.createElement('div');
+            div.className = 'cal-day' + (otherMonth ? ' other-month' : '') + (isToday ? ' today' : '');
+            div.innerHTML = `<div class="cal-day-number">${day}</div>`;
+            
+            events.forEach((ev, idx) => {
+                if (idx < 3) {
+                    const evDiv = document.createElement('div');
+                    evDiv.className = 'cal-event';
+                    evDiv.style.background = ev.color;
+                    evDiv.textContent = ev.title;
+                    div.appendChild(evDiv);
+                }
+            });
+            
+            if (events.length > 3) {
+                const more = document.createElement('div');
+                more.className = 'cal-event-more';
+                more.textContent = `+${events.length - 3} more`;
+                div.appendChild(more);
+            }
+            
+            return div;
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', generateMonthGrid);
+    </script>
+</body>
+</html>
