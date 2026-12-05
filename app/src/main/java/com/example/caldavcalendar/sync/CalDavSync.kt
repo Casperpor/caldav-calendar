@@ -19,6 +19,7 @@ import com.example.caldavcalendar.caldav.CalDavParser
 import com.example.caldavcalendar.caldav.CalDavXml
 import com.example.caldavcalendar.caldav.Res
 import com.example.caldavcalendar.data.CalDavDatabase
+import com.example.caldavcalendar.debug.LogStore
 import com.example.caldavcalendar.model.AccountEntity
 import com.example.caldavcalendar.model.CalendarEntity
 import com.example.caldavcalendar.model.EventEntity
@@ -61,6 +62,11 @@ class CalDavSyncWorker(
         var done = 0
 
         val calendars = db.calendarDao().getByAccount(accountId).filter { it.isVisible }
+        LogStore.i(
+            "CalDavSync",
+            "start account=${account.displayName.ifEmpty { account.username }} calendars=${calendars.size} " +
+                "range=${start}..${end} full=$fullSync force=$force"
+        )
         if (calendars.isEmpty()) {
             SyncProgress.finish("Нет видимых календарей")
             db.accountDao().updateSyncResult(accountId, System.currentTimeMillis(), "OK", "")
@@ -77,6 +83,7 @@ class CalDavSyncWorker(
                     end = end,
                     force = force
                 )
+                LogStore.d("CalDavSync", "calendar=${calendar.displayName} incoming=${incoming.size}")
                 total += incoming.size
                 SyncProgress.setTotal(total)
                 applyChanges(calendar, incoming, fullSync)
@@ -84,6 +91,7 @@ class CalDavSyncWorker(
                 SyncProgress.advance(done)
             } catch (e: Exception) {
                 failures++
+                LogStore.e("CalDavSync", "calendar failed: ${calendar.displayName}", e)
                 Log.e(TAG, "sync failed: ${calendar.displayName}", e)
             }
         }
@@ -111,24 +119,30 @@ class CalDavSyncWorker(
         force: Boolean
     ): List<EventEntity> {
         val ctag = refreshCtag(client, calendar, accountId)
+        LogStore.d("CalDavSync", "ctag=${ctag.ifEmpty { "-" }} token=${calendar.syncToken.ifEmpty { "-" }}")
 
         val useIncremental = !force && calendar.syncToken.isNotEmpty()
         if (useIncremental) {
             val tokenResult = client.report(calendar.serverPath, CalDavXml.syncCollection(calendar.syncToken))
             if (tokenResult is Res.Ok) {
+                LogStore.d("CalDavSync", "method=sync-collection")
                 return CalDavParser.parseEvents(tokenResult.value, calendar.id, accountId, calendar.color)
             }
+            LogStore.w("CalDavSync", "sync-collection failed, fallback to calendar-query")
         }
 
         val query = client.report(calendar.serverPath, CalDavXml.calendarQuery(CalDavParser.toUtc(start), CalDavParser.toUtc(end)))
         if (query is Res.Ok) {
+            LogStore.d("CalDavSync", "method=calendar-query")
             db.calendarDao().updateSyncInfo(calendar.id, ctag, calendar.syncToken, System.currentTimeMillis())
             return CalDavParser.parseEvents(query.value, calendar.id, accountId, calendar.color)
         }
+        LogStore.w("CalDavSync", "calendar-query failed: ${(query as Res.Err).error.message}")
 
         // Последняя попытка: запрос без time-range (некоторые серверы его не поддерживают).
         val loose = client.report(calendar.serverPath, CalDavXml.syncCollection(""))
         if (loose is Res.Ok) {
+            LogStore.d("CalDavSync", "method=sync-collection-no-token")
             return CalDavParser.parseEvents(loose.value, calendar.id, accountId, calendar.color)
         }
         throw (query as Res.Err).error

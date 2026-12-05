@@ -14,6 +14,7 @@ sealed interface Screen {
     data object Calendar : Screen
     data object Accounts : Screen
     data object Settings : Screen
+    data object Diagnostics : Screen
     data object AccountSetup : Screen
     data class Calendars(val accountId: String) : Screen
     data class EventDetail(val eventId: String) : Screen
@@ -68,7 +69,12 @@ private fun CalDavApp() {
             onBack = pop
         )
 
-        Screen.Settings -> SettingsScreen(onBack = pop)
+        Screen.Settings -> SettingsScreen(
+            onBack = pop,
+            onOpenDiagnostics = { navigate(Screen.Diagnostics) }
+        )
+
+        Screen.Diagnostics -> DiagnosticsScreen(onBack = pop)
 
         is Screen.EventDetail -> EventDetailScreen(
             eventId = current.eventId,

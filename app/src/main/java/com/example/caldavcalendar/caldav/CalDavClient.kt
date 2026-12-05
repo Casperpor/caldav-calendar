@@ -1,5 +1,6 @@
 package com.example.caldavcalendar.caldav
 
+import com.example.caldavcalendar.debug.LogStore
 import com.example.caldavcalendar.model.AccountEntity
 import okhttp3.Credentials
 import okhttp3.MediaType.Companion.toMediaType
@@ -61,32 +62,42 @@ class CalDavClient(private val account: AccountEntity) {
     }
 
     private fun execute(request: Request): Res<String> {
+        val started = System.currentTimeMillis()
         return try {
             client.newCall(request).execute().use { response ->
                 val text = response.body?.string().orEmpty()
+                val ms = System.currentTimeMillis() - started
                 if (response.isSuccessful) {
+                    LogStore.d("CalDAV", "${request.method} ${request.url} -> ${response.code} ${ms}ms (${text.length}b)")
                     Res.Ok(text)
                 } else {
+                    LogStore.w("CalDAV", "${request.method} ${request.url} -> ${response.code} ${ms}ms")
                     Res.Err(CalDavException(response.code, text))
                 }
             }
         } catch (e: Exception) {
+            LogStore.e("CalDAV", "${request.method} ${request.url} failed", e)
             Res.Err(e)
         }
     }
 
     private fun executeWrite(request: Request): Res<WriteResult> {
+        val started = System.currentTimeMillis()
         return try {
             client.newCall(request).execute().use { response ->
                 response.body?.string()
                 val etag = response.header("ETag")?.removeSurrounding("\"").orEmpty()
+                val ms = System.currentTimeMillis() - started
                 if (response.isSuccessful) {
+                    LogStore.d("CalDAV", "${request.method} ${request.url} -> ${response.code} ${ms}ms etag=$etag")
                     Res.Ok(WriteResult(response.code, etag))
                 } else {
+                    LogStore.w("CalDAV", "${request.method} ${request.url} -> ${response.code} ${ms}ms")
                     Res.Err(CalDavException(response.code, "write failed"))
                 }
             }
         } catch (e: Exception) {
+            LogStore.e("CalDAV", "${request.method} ${request.url} failed", e)
             Res.Err(e)
         }
     }
