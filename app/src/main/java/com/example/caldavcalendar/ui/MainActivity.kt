@@ -25,6 +25,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.example.caldavcalendar.debug.LogStore.i("MainActivity", "onCreate")
         setContent {
             CalDavTheme {
                 CalDavApp()

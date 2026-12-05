@@ -43,8 +43,6 @@ object LogStore {
     @Volatile
     private var version: String = "?"
 
-    private val timeFormat = SimpleDateFormat("HH:mm:ss.SSS", Locale.US)
-
     fun init(context: Context, versionName: String) {
         appContext = context.applicationContext
         prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -61,16 +59,28 @@ object LogStore {
     fun currentSessionId(): String = sessionId
 
     var enabled: Boolean
-        get() = prefs?.getBoolean(KEY_ENABLED, true) ?: true
+        get() = try {
+            prefs?.getBoolean(KEY_ENABLED, true) ?: true
+        } catch (e: Throwable) {
+            true
+        }
         set(value) {
-            prefs?.edit()?.putBoolean(KEY_ENABLED, value)?.apply()
+            try {
+                prefs?.edit()?.putBoolean(KEY_ENABLED, value)?.apply()
+            } catch (e: Throwable) {
+                Log.e("LogStore", "toggle failed", e)
+            }
         }
 
     private fun logFile(): File? {
         val ctx = appContext ?: return null
-        val dir = File(ctx.filesDir, "logs")
-        if (!dir.exists()) dir.mkdirs()
-        return File(dir, FILE_NAME)
+        return try {
+            val dir = File(ctx.filesDir, "logs")
+            if (!dir.exists()) dir.mkdirs()
+            File(dir, FILE_NAME)
+        } catch (e: Throwable) {
+            null
+        }
     }
 
     fun d(tag: String, message: String) = write("D", tag, message, null)
@@ -80,15 +90,60 @@ object LogStore {
 
     private fun write(level: String, tag: String, message: String, error: Throwable?) {
         // В logcat — всегда, это не требует места на диске.
-        when (level) {
-            "D" -> Log.d(tag, message)
-            "I" -> Log.i(tag, message)
-            "W" -> Log.w(tag, message)
-            "E" -> Log.e(tag, message, error)
+        try {
+            when (level) {
+                "D" -> Log.d(tag, message)
+                "I" -> Log.i(tag, message)
+                "W" -> Log.w(tag, message)
+                "E" -> Log.e(tag, message, error)
+            }
+        } catch (_: Throwable) {
         }
-        if (!enabled) return
 
-        val line = JSONObject().apply {
+        try {
+            if (!enabled) return
+            val line = buildLine(level, tag, message, error)
+            io.execute {
+                lock.lock()
+                try {
+                    val file = logFile() ?: return@execute
+                    file.parentFile?.let { if (!it.exists()) it.mkdirs() }
+                    file.appendText(line + "\n", Charsets.UTF_8)
+                    rotateIfNeeded(file)
+                } catch (e: Throwable) {
+                    Log.e("LogStore", "write failed", e)
+                } finally {
+                    lock.unlock()
+                }
+            }
+        } catch (e: Throwable) {
+            Log.e("LogStore", "enqueue failed", e)
+        }
+    }
+
+    /** Синхронная запись: используется обработчиком краша, когда процесс уже умирает. */
+    private fun writeSync(level: String, tag: String, message: String, error: Throwable?) {
+        try {
+            Log.e(tag, message, error)
+        } catch (_: Throwable) {
+        }
+        try {
+            val line = buildLine(level, tag, message, error)
+            lock.lock()
+            try {
+                val file = logFile() ?: return
+                file.parentFile?.let { if (!it.exists()) it.mkdirs() }
+                file.appendText(line + "\n", Charsets.UTF_8)
+                rotateIfNeeded(file)
+            } finally {
+                lock.unlock()
+            }
+        } catch (_: Throwable) {
+        }
+    }
+
+    private fun buildLine(level: String, tag: String, message: String, error: Throwable?): String =
+        JSONObject().apply {
             put("t", System.currentTimeMillis())
             put("lv", level)
             put("tag", tag)
@@ -96,25 +151,8 @@ object LogStore {
             put("th", Thread.currentThread().name)
             put("ver", version)
             put("msg", message)
-            error?.let {
-                put("err", Log.getStackTraceString(it))
-            }
+            error?.let { put("err", Log.getStackTraceString(it)) }
         }.toString()
-
-        io.execute {
-            lock.lock()
-            try {
-                val file = logFile() ?: return@execute
-                file.parentFile?.let { if (!it.exists()) it.mkdirs() }
-                file.appendText(line + "\n", Charsets.UTF_8)
-                rotateIfNeeded(file)
-            } catch (e: Exception) {
-                Log.e("LogStore", "write failed", e)
-            } finally {
-                lock.unlock()
-            }
-        }
-    }
 
     /** Оставляем хвост файла, укладывающийся в 500 КБ. */
     private fun rotateIfNeeded(file: File) {
@@ -129,43 +167,54 @@ object LogStore {
         file.writeText(kept.joinToString("\n", postfix = "\n"), Charsets.UTF_8)
     }
 
-    fun sizeBytes(): Long = lock.lock().let {
+    fun sizeBytes(): Long = try {
+        lock.lock()
         try {
             logFile()?.length() ?: 0L
         } finally {
             lock.unlock()
         }
+    } catch (e: Throwable) {
+        0L
     }
 
     fun clear() {
-        io.execute {
-            lock.lock()
-            try {
-                logFile()?.writeText("", Charsets.UTF_8)
-            } finally {
-                lock.unlock()
+        try {
+            io.execute {
+                lock.lock()
+                try {
+                    logFile()?.writeText("", Charsets.UTF_8)
+                } finally {
+                    lock.unlock()
+                }
             }
+        } catch (e: Throwable) {
+            Log.e("LogStore", "clear failed", e)
         }
     }
 
-    /** Выборка по времени: [since, until]. 0 означает «без ограничения». */
+    /** Выборка по времени: [since, until]. 0 — без ограничения. */
     fun export(since: Long, until: Long, onlyCurrentSession: Boolean = false): String {
-        lock.lock()
         try {
-            val file = logFile() ?: return ""
-            if (!file.exists()) return ""
-            val session = sessionId
-            return file.readLines(Charsets.UTF_8).filter { line ->
-                if (line.isBlank()) return@filter false
-                val obj = runCatching { JSONObject(line) }.getOrNull() ?: return@filter false
-                val t = obj.optLong("t", 0L)
-                if (since > 0L && t < since) return@filter false
-                if (until > 0L && t > until) return@filter false
-                if (onlyCurrentSession && obj.optString("sid") != session) return@filter false
-                true
-            }.joinToString("\n")
-        } finally {
-            lock.unlock()
+            lock.lock()
+            try {
+                val file = logFile() ?: return ""
+                if (!file.exists()) return ""
+                val session = sessionId
+                return file.readLines(Charsets.UTF_8).filter { line ->
+                    if (line.isBlank()) return@filter false
+                    val obj = runCatching { JSONObject(line) }.getOrNull() ?: return@filter false
+                    val t = obj.optLong("t", 0L)
+                    if (since > 0L && t < since) return@filter false
+                    if (until > 0L && t > until) return@filter false
+                    if (onlyCurrentSession && obj.optString("sid") != session) return@filter false
+                    true
+                }.joinToString("\n")
+            } finally {
+                lock.unlock()
+            }
+        } catch (e: Throwable) {
+            return "log export failed: ${e.message}"
         }
     }
 
@@ -173,10 +222,11 @@ object LogStore {
 
     fun sinceAppStart(): String = export(0L, 0L, true)
 
-    /** Человекочитаемая шапка, чтобы в присланном файле была контекстная информация. */
+    /** Шапка с контекстом, чтобы в присланном журнале было видно окружение. */
     fun header(): String {
         val file = logFile()
         val sizeKb = (file?.length() ?: 0L) / 1024
+        val ctx = appContext
         return buildString {
             appendLine("=== CalDAV Calendar debug log ===")
             appendLine("version: $version")
@@ -186,17 +236,24 @@ object LogStore {
             appendLine("exported: ${SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())}")
             appendLine("file: ${file?.absolutePath ?: "-"} (${sizeKb} KB / 500 KB)")
             appendLine("format: JSONL, t=epoch ms, lv=level, sid=session, th=thread")
+            if (ctx == null) appendLine("context: NOT INITIALIZED")
         }
     }
 
     fun redact(text: String): String = text
-        .replace(Regex("""(password|passwd|pwd|token|secret)\s*[=:]\s*\S+""", RegexOption.IGNORE_CASE), "$1=***")
+        .replace(
+            Regex("""(password|passwd|pwd|token|secret)\s*[=:]\s*\S+""", RegexOption.IGNORE_CASE),
+            "$1=***"
+        )
 
     private fun installCrashHandler() {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
-            e("Crash", "uncaught in ${thread.name}", error)
-            previous?.uncaughtException(thread, error)
+            writeSync("E", "Crash", "uncaught in ${thread.name}", error)
+            try {
+                previous?.uncaughtException(thread, error)
+            } catch (_: Throwable) {
+            }
         }
     }
 }

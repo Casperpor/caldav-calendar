@@ -261,11 +261,16 @@ object SyncScheduler {
     }
 
     fun rescheduleAll(context: Context) {
-        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO)
+        val app = context.applicationContext
+        val scope = CoroutineScope(Dispatchers.IO)
         scope.launch {
-            val db = CalDavDatabase.get(context)
-            db.accountDao().getEnabled().forEach { account ->
-                if (account.autoSync) schedulePeriodic(context, account)
+            try {
+                val db = CalDavDatabase.get(app)
+                db.accountDao().getEnabled().forEach { account ->
+                    if (account.autoSync) schedulePeriodic(app, account)
+                }
+            } catch (e: Throwable) {
+                LogStore.e("SyncScheduler", "reschedule failed", e)
             }
         }
     }
